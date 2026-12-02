@@ -24,7 +24,14 @@ export function usePageEnter(target: RefObject<HTMLElement | null>, pathname: st
       gsap.fromTo(
         element,
         { opacity: 0, x: inlineSign(element) * DISTANCE.page },
-        { opacity: 1, x: 0, duration: DURATION.page, ease: EASE.out, clearProps: "opacity,transform" }
+        {
+          opacity: 1,
+          x: 0,
+          duration: DURATION.page,
+          ease: EASE.out,
+          clearProps: "opacity,transform",
+          overwrite: true,
+        }
       );
     },
     { dependencies: [pathname] }

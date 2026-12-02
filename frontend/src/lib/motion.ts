@@ -11,8 +11,8 @@ import type { Verdict } from "../api/client";
  * `display`, and nothing waits on a tween before handing control back.
  *
  * `index.css` carries the CSS half of the same language (hover, press, the
- * skeleton) as `--motion-*` and `--ease-*` tokens; `motion.test.ts` holds the
- * two copies to the same numbers.
+ * skeleton) as `--motion-*` duration tokens; `motion.test.ts` holds those to
+ * the same numbers as `DURATION` below.
  */
 
 /** Seconds, because that is what GSAP takes. */
@@ -41,13 +41,13 @@ export const DISTANCE = {
   toast: 12,
 } as const;
 
-/** GSAP ease names, with the CSS equivalent beside each for `index.css`. */
+/** GSAP ease names. */
 export const EASE = {
-  /** Decelerating — most entrances. CSS: cubic-bezier(0.22, 1, 0.36, 1). */
+  /** Decelerating — most entrances. */
   out: "expo.out",
-  /** A small overshoot that settles. CSS: cubic-bezier(0.34, 1.56, 0.64, 1). */
+  /** A small overshoot that settles. */
   pop: "back.out(1.7)",
-  /** Leaving. CSS: cubic-bezier(0.4, 0, 1, 1). */
+  /** Leaving. */
   in: "power2.in",
 } as const;
 

@@ -56,6 +56,7 @@ export function Toast({ title, detail, onDismiss }: ToastProps) {
       y: -DISTANCE.toast / 2,
       duration: DURATION.fast,
       ease: EASE.in,
+      overwrite: true,
       onComplete: () => dismiss.current(),
     });
   });

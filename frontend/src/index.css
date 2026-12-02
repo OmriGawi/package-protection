@@ -161,13 +161,12 @@
 }
 
 /* The CSS half of the motion language — hover, press, the skeleton. The GSAP
-   half lives in src/lib/motion.ts, and motion.test.ts holds the two to the
-   same numbers. Not themed: light and dark move identically. */
+   half lives in src/lib/motion.ts, and motion.test.ts holds the two durations
+   here to its numbers. Not themed: light and dark move identically. */
 :root {
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 body {

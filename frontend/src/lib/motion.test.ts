@@ -86,10 +86,31 @@ describe("revealVerdict", () => {
   });
 });
 
+/** The custom properties the stylesheet declares unconditionally on `:root`,
+ *  with comments stripped and a later declaration overriding an earlier one,
+ *  as the cascade would. */
+function rootTokens(source: string): Record<string, string> {
+  const declarations = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const tokens: Record<string, string> = {};
+  for (const [, body] of declarations.matchAll(/(?:^|\})\s*:root\s*\{([^}]*)\}/g)) {
+    for (const [, name, value] of body.matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
+      tokens[name] = value.trim();
+    }
+  }
+  return tokens;
+}
+
+/** A CSS <time> in milliseconds; NaN for anything that is not one. */
+function milliseconds(value: string | undefined): number {
+  const match = value?.match(/^(\d+(?:\.\d+)?)(ms|s)$/);
+  if (!match) return NaN;
+  return Number(match[1]) * (match[2] === "s" ? 1000 : 1);
+}
+
 describe("the CSS half of the motion language", () => {
   it("uses the same durations as the GSAP half", () => {
-    const token = (name: string) => css.match(new RegExp(`--${name}:\\s*(\\d+)ms`))?.[1];
-    expect(Number(token("motion-fast"))).toBe(DURATION.fast * 1000);
-    expect(Number(token("motion-base"))).toBe(DURATION.base * 1000);
+    const tokens = rootTokens(css);
+    expect(milliseconds(tokens["motion-fast"])).toBeCloseTo(DURATION.fast * 1000);
+    expect(milliseconds(tokens["motion-base"])).toBeCloseTo(DURATION.base * 1000);
   });
 });

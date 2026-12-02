@@ -61,9 +61,10 @@ white flash. `src/index.css.test.ts` holds both palettes to WCAG AA and asserts
 the two dark blocks have not drifted apart.
 
 Motion has the same single-source rule. `src/lib/motion.ts` holds the
-durations, distances and eases (GSAP's half), and `--motion-*` / `--ease-*` in
+durations, distances and eases (GSAP's half), and `--motion-*` / `--ease-out` in
 `index.css` hold the CSS half for hover and press; `motion.test.ts` asserts the
-two agree. `src/lib/useMotion.ts` is the hooks the screens use — the page
+`--motion-*` durations match GSAP's. The CSS ease is set separately and is not
+checked against GSAP's. `src/lib/useMotion.ts` is the hooks the screens use — the page
 entrance (`usePageEnter`, keyed on pathname so filters never replay it), the
 first-load row stagger, the dashboard count-up — and `VerdictBadge` plays the
 tamper-check reveal. Every one of them asks `motionAllowed()` first, which is
