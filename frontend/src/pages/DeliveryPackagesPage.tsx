@@ -324,7 +324,7 @@ export function DeliveryPackagesPage() {
                                     אין תמונות
                                   </div>
                                 )}
-  
+
                                 <div className="text-[12px] font-semibold mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>
                                   תמונות בקבלה
                                 </div>
@@ -335,7 +335,7 @@ export function DeliveryPackagesPage() {
                                     טרם הועלו תמונות קבלה
                                   </div>
                                 )}
-  
+
                                 <ManagerReviewPanel
                                   pkg={pkg}
                                   onReviewed={() =>
