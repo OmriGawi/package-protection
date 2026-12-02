@@ -7,6 +7,7 @@ import { SearchField } from "../components/SearchField";
 import { TableSkeleton } from "../components/TableSkeleton";
 import { Toast } from "../components/Toast";
 import { DELIVERY_STATUS_INFO, STATUS_FILTERS, formatDate } from "../lib/display";
+import { useStaggerInOnce } from "../lib/useMotion";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -38,6 +39,8 @@ export function DeliveriesPage() {
   const [searchInput, setSearchInput] = useState(search);
   const [result, setResult] = useState<DeliveryPage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const rows = useRef<HTMLTableSectionElement>(null);
+  useStaggerInOnce(rows, result !== null);
 
   // Read once into state, then wiped from history: a refresh or a Back onto
   // this entry must not re-announce a delivery created minutes ago.
@@ -216,7 +219,7 @@ export function DeliveriesPage() {
                     <th className="cell-head" />
                   </tr>
                 </thead>
-                <tbody>
+                <tbody ref={rows}>
                   {/* Nothing has arrived yet: the empty states below all say
                       something specific, and every one of them would be a lie
                       while the first request is still in flight. */}
@@ -308,7 +311,7 @@ export function DeliveriesPage() {
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
+                    className="press px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
                     style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
                     disabled={page <= 1}
                     onClick={() => updateParams({ page: String(page - 1) })}
@@ -320,7 +323,7 @@ export function DeliveriesPage() {
                   </span>
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
+                    className="press px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
                     style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
                     disabled={page >= pageCount}
                     onClick={() => updateParams({ page: String(page + 1) })}

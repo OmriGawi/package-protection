@@ -1,4 +1,8 @@
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { DISTANCE, DURATION, EASE, motionAllowed } from "../lib/motion";
 
 const AUTO_DISMISS_MS = 9000;
 
@@ -14,7 +18,11 @@ type ToastProps = {
  * the right edge and the message sits opposite it.
  *
  * role="status" rather than "alert": this reports something that succeeded, so
- * a screen reader should finish its current sentence before announcing it. */
+ * a screen reader should finish its current sentence before announcing it.
+ *
+ * Portalled to <body>, because it appears on the same frame the page wrapper
+ * starts sliding in, and a transformed ancestor would carry a `position:
+ * fixed` element along with it. */
 export function Toast({ title, detail, onDismiss }: ToastProps) {
   // The countdown is armed once, on mount. Depending on `onDismiss` directly
   // would re-arm it on every parent render — and the caller passes an inline
@@ -24,13 +32,44 @@ export function Toast({ title, detail, onDismiss }: ToastProps) {
     dismiss.current = onDismiss;
   });
 
+  const toast = useRef<HTMLDivElement>(null);
+  // Drops in from the edge it is pinned to — the top, so the same in RTL.
+  const { contextSafe } = useGSAP(() => {
+    if (!motionAllowed()) return;
+    gsap.fromTo(
+      toast.current,
+      { opacity: 0, y: -DISTANCE.toast },
+      { opacity: 1, y: 0, duration: DURATION.base, ease: EASE.out, clearProps: "opacity,transform" }
+    );
+  });
+
+  // The way out is quicker than the way in and only ever cosmetic: the toast
+  // blocks nothing, so the extra beat before it unmounts costs nobody a click.
+  const leave = contextSafe(() => {
+    const element = toast.current;
+    if (!element || !motionAllowed()) {
+      dismiss.current();
+      return;
+    }
+    gsap.to(element, {
+      opacity: 0,
+      y: -DISTANCE.toast / 2,
+      duration: DURATION.fast,
+      ease: EASE.in,
+      onComplete: () => dismiss.current(),
+    });
+  });
+
   useEffect(() => {
-    const timer = setTimeout(() => dismiss.current(), AUTO_DISMISS_MS);
+    const timer = setTimeout(leave, AUTO_DISMISS_MS);
     return () => clearTimeout(timer);
+    // Armed once, as above; `leave` reads everything it needs through refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
+  return createPortal(
     <div
+      ref={toast}
       role="status"
       aria-live="polite"
       className="toast card flex items-start gap-3.5 px-5 py-4"
@@ -66,7 +105,7 @@ export function Toast({ title, detail, onDismiss }: ToastProps) {
 
       <button
         type="button"
-        onClick={onDismiss}
+        onClick={leave}
         aria-label="סגירת ההודעה"
         className="shrink-0"
         style={{ color: "var(--text-secondary)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
@@ -75,6 +114,7 @@ export function Toast({ title, detail, onDismiss }: ToastProps) {
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </button>
-    </div>
+    </div>,
+    document.body
   );
 }

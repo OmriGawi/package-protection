@@ -5,6 +5,7 @@ import { RowChevron } from "../components/RowChevron";
 import { SearchField } from "../components/SearchField";
 import { TableSkeleton } from "../components/TableSkeleton";
 import { DIRECTION_TEXT, PACKAGE_FILTERS, verdictInfo, verdictSourceText } from "../lib/display";
+import { useCountUp, useStaggerInOnce } from "../lib/useMotion";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -30,6 +31,18 @@ const CARDS = [
   { key: "checkFailed", label: "שגיאת בדיקה", color: "var(--purple)", filter: "CHECK_FAILED" },
 ] as const satisfies readonly { key: string; label: string; color: string; filter: PackageFilterKey | null }[];
 
+/** A card's number. Counts up the first time the stats arrive, then follows
+ *  them; with reduced motion it is the final number from the first frame.
+ *  Tabular figures, so the card does not jitter in width while it counts. */
+function StatValue({ value, color }: { value: number | null; color: string }) {
+  const shown = useCountUp(value);
+  return (
+    <span className="text-[22px] font-extrabold mt-1 block" style={{ color, fontVariantNumeric: "tabular-nums" }}>
+      {shown ?? "—"}
+    </span>
+  );
+}
+
 /**
  * The Inventory Manager's dashboard (DESIGN.md §4.4).
  *
@@ -51,6 +64,8 @@ export function DashboardPage() {
   const [searchInput, setSearchInput] = useState(search);
   const [result, setResult] = useState<PackagePage | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const rows = useRef<HTMLTableSectionElement>(null);
+  useStaggerInOnce(rows, result !== null);
 
   useEffect(() => {
     if (searchInput === search) return;
@@ -140,9 +155,7 @@ export function DashboardPage() {
               <span className="text-[11.5px]" style={{ color: card.color }}>
                 {card.label}
               </span>
-              <span className="text-[22px] font-extrabold mt-1 block" style={{ color: card.color }}>
-                {result ? result.stats[card.key] : "—"}
-              </span>
+              <StatValue value={result ? result.stats[card.key] : null} color={card.color} />
             </button>
           );
         })}
@@ -210,7 +223,7 @@ export function DashboardPage() {
                     <th className="cell-head" />
                   </tr>
                 </thead>
-                <tbody>
+                <tbody ref={rows}>
                   {/* Nothing has arrived yet: the empty states below all say
                       something specific, and every one of them would be a lie
                       while the first request is still in flight. */}
@@ -288,7 +301,7 @@ export function DashboardPage() {
                           {row.needsManagerReview && (
                             <button
                               type="button"
-                              className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold"
+                              className="press px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold"
                               style={{ border: "1px solid var(--brand)", color: "var(--brand)" }}
                               onClick={(event) => {
                                 event.stopPropagation();
@@ -320,7 +333,7 @@ export function DashboardPage() {
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
+                    className="press px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
                     style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
                     disabled={page <= 1}
                     onClick={() => updateParams({ page: String(page - 1) })}
@@ -332,7 +345,7 @@ export function DashboardPage() {
                   </span>
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
+                    className="press px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
                     style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
                     disabled={page >= pageCount}
                     onClick={() => updateParams({ page: String(page + 1) })}

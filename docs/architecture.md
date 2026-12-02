@@ -45,7 +45,7 @@ frontend/
   src/api/client.ts        The only module that knows the API's shape
   src/pages/               One per route
   src/components/          Reused across pages
-  src/lib/                 Display formatting, hooks, label rules, theme
+  src/lib/                 Display formatting, hooks, label rules, theme, motion
   src/index.css            Design tokens and every color in the app
 docs/                      This folder
 ```
@@ -59,6 +59,21 @@ who have. `src/lib/theme.ts` owns that attribute and the stored choice;
 `main.tsx` applies it before the first render so a stored dark choice is not a
 white flash. `src/index.css.test.ts` holds both palettes to WCAG AA and asserts
 the two dark blocks have not drifted apart.
+
+Motion has the same single-source rule. `src/lib/motion.ts` holds the
+durations, distances and eases (GSAP's half), and `--motion-*` / `--ease-*` in
+`index.css` hold the CSS half for hover and press; `motion.test.ts` asserts the
+two agree. `src/lib/useMotion.ts` is the hooks the screens use — the page
+entrance (`usePageEnter`, keyed on pathname so filters never replay it), the
+first-load row stagger, the dashboard count-up — and `VerdictBadge` plays the
+tamper-check reveal. Every one of them asks `motionAllowed()` first, which is
+false under `prefers-reduced-motion` and wherever `matchMedia` is missing
+(jsdom included), so the final state is always what renders by default and the
+test suites never meet a running tween unless they ask for one
+(`src/test/motion.ts`). Nothing animated blocks input, and every tween clears
+its inline styles when it ends; `ConfirmDialog` and `Toast` portal to `<body>`
+because a transformed page wrapper would otherwise carry their
+`position: fixed` along with it.
 
 The `routes → services → lib` split is the one structural rule on the backend:
 routes own HTTP, services own decisions, lib owns the seams. A service never

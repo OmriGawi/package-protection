@@ -1,12 +1,17 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { prefersReducedMotion, removeMatchMedia } from "../test/motion";
 import { DashboardPage } from "./DashboardPage";
 import * as apiClient from "../api/client";
 
 beforeEach(() => {
   vi.restoreAllMocks();
+});
+
+afterEach(() => {
+  removeMatchMedia();
 });
 
 function row(overrides: Partial<apiClient.PackageListItem> = {}): apiClient.PackageListItem {
@@ -348,5 +353,16 @@ describe("repeated call failures", () => {
 
     await screen.findByText("שגיאה בבדיקה");
     expect(screen.queryByText(/ניסיונות/)).not.toBeInTheDocument();
+  });
+
+  it("shows the stat cards' final numbers at once with reduced motion", async () => {
+    prefersReducedMotion(true);
+    vi.spyOn(apiClient, "listPackages").mockResolvedValue(page([row()]));
+
+    renderPage();
+
+    // No count-up: the first frame with data already has the real numbers.
+    expect(await screen.findByRole("button", { name: /סה״כ חבילות\s*1700/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /נפתחו\s*12/ })).toBeInTheDocument();
   });
 });

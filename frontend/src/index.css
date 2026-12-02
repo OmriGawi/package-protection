@@ -160,6 +160,16 @@
   --amber-soft: #d8940038;
 }
 
+/* The CSS half of the motion language — hover, press, the skeleton. The GSAP
+   half lives in src/lib/motion.ts, and motion.test.ts holds the two to the
+   same numbers. Not themed: light and dark move identically. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 body {
   margin: 0;
   font-family: "Heebo", sans-serif;
@@ -178,10 +188,15 @@ table {
   border-collapse: collapse;
 }
 .row-hover {
-  transition: background 0.12s;
+  transition: background var(--motion-fast);
 }
 .row-hover:hover {
   background: var(--tint-hover);
+}
+/* A row answers the press a shade darker than the hover, so a click that
+   navigates away still registers on the row it came from. */
+.row-hover:active {
+  background: var(--tint);
 }
 
 .btn-primary {
@@ -197,7 +212,7 @@ table {
   font-family: inherit;
   font-weight: 600;
   font-size: 14px;
-  transition: opacity 0.15s;
+  transition: opacity var(--motion-base), transform var(--motion-fast) var(--ease-out);
 }
 .btn-primary:hover {
   opacity: 0.85;
@@ -293,18 +308,12 @@ table {
   justify-content: center;
   padding: 24px;
   background: var(--scrim);
-  animation: dialog-in 0.12s ease-out;
 }
 .dialog {
   width: 100%;
   max-width: 420px;
   padding: 22px 24px;
   box-shadow: var(--shadow-raised);
-}
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-  }
 }
 
 /* The two buttons a dialog offers. The destructive one is the coloured one and
@@ -318,7 +327,8 @@ table {
   font-weight: 600;
   font-size: 13.5px;
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
+  transition: background var(--motion-base), opacity var(--motion-base),
+    transform var(--motion-fast) var(--ease-out);
 }
 .btn-secondary {
   border: 1px solid var(--border-field);
@@ -367,11 +377,16 @@ table {
   text-align: right;
   font-family: inherit;
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base),
+    border-color var(--motion-base);
 }
 .stat-card:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-raised);
+}
+.stat-card:active {
+  transform: translateY(0) scale(0.99);
+  transition-duration: var(--motion-fast);
 }
 /* Selected reads as a ring rather than a fill: the number and its color are
    the content, and a filled card would bury both. */
@@ -395,7 +410,8 @@ table {
   cursor: pointer;
   background: var(--tint);
   color: var(--text-secondary);
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--motion-base), color var(--motion-base),
+    transform var(--motion-fast) var(--ease-out);
 }
 .chip:hover {
   background: var(--tint-strong);
@@ -424,6 +440,27 @@ table {
 }
 .row-link:hover {
   text-decoration: underline;
+}
+
+/* Press feedback: every button sinks a little under the pointer, so a click
+   registers before whatever it starts has finished. Short and small enough to
+   be felt rather than watched, and it never delays the click itself.
+
+   `.press` is for the outlined buttons styled inline (the pager, סקירה,
+   ניסיון חוזר…). Their hover is an inset tint rather than a background,
+   because an inline background outranks a stylesheet one. */
+.press {
+  transition: box-shadow var(--motion-base), transform var(--motion-fast) var(--ease-out);
+}
+.press:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 999px var(--tint);
+}
+.btn-primary:active:not(:disabled),
+.btn-secondary:active,
+.btn-danger:active,
+.chip:active,
+.press:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .field {
@@ -542,14 +579,38 @@ table {
   display: block;
   height: 11px;
   border-radius: 999px;
-  background: var(--tint-strong);
-  animation: skeleton-pulse 1.3s ease-in-out infinite;
+  /* A lighter band sweeping across a bar, in two stops of the same tint scale
+     so it reads in both themes. Three widths wide so the band starts and ends
+     off the bar, and the loop has no visible seam. */
+  background: linear-gradient(
+      90deg,
+      var(--tint-strong) 35%,
+      var(--tint-pulse) 50%,
+      var(--tint-strong) 65%
+    )
+    0 0 / 300% 100%;
+  /* Held back a moment before it shows at all: most first pages arrive inside
+     that window, and a skeleton that flashes for 80ms reads as a glitch. */
+  animation: skeleton-in var(--motion-base) var(--ease-out) 150ms both,
+    skeleton-sweep 1.4s ease-in-out infinite;
 }
-@keyframes skeleton-pulse {
-  50% {
-    /* A second stop on the same scale, so the pulse reads in both themes. */
-    background: var(--tint-pulse);
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
   }
+}
+/* Left to right, the way an LTR line reads… */
+@keyframes skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+/* …and right to left here, the way this one does. */
+[dir="rtl"] .skeleton {
+  animation-direction: normal, reverse;
 }
 
 /* Confirmation that a just-created delivery is the row you are looking at.
@@ -575,28 +636,24 @@ table {
 .row-flash:hover {
   background: var(--tint-hover) !important;
 }
-.toast {
-  animation: toast-in 0.18s ease-out;
-}
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
 /* Motion is decoration here — the toast text and the row itself carry the
    information, so both are safe to show statically. */
 @media (prefers-reduced-motion: reduce) {
+  /* The dialog, the toast, the rows and the counters are GSAP's, and
+     src/lib/motion.ts reads this same query before moving any of them. */
   .row-flash,
-  .toast,
-  .skeleton,
-  .dialog-backdrop {
+  .skeleton {
     animation: none;
+  }
+  /* A press still darkens or tints; it just does not move. */
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active,
+  .btn-danger:active,
+  .chip:active,
+  .press:active:not(:disabled),
+  .stat-card:active {
+    transform: none;
   }
   /* The card still answers the pointer through its shadow and its ring; only
      the lift goes. */

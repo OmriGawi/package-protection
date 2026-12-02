@@ -8,16 +8,13 @@ import {
   type Package,
 } from "../api/client";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { FadeIn } from "../components/FadeIn";
 import { ManagerReviewPanel } from "../components/ManagerReviewPanel";
 import { ReceivePhotosPanel } from "../components/ReceivePhotosPanel";
 import { RowChevron } from "../components/RowChevron";
-import {
-  DIRECTION_TEXT,
-  WORKFLOW_TEXT,
-  discardPhotosWarning,
-  formatDate,
-  verdictInfo,
-} from "../lib/display";
+import { VerdictBadge } from "../components/VerdictBadge";
+import { DIRECTION_TEXT, WORKFLOW_TEXT, discardPhotosWarning, formatDate } from "../lib/display";
+import { useStaggerInOnce } from "../lib/useMotion";
 
 type Expansion = { label: number; mode: "view" | "upload" } | null;
 
@@ -54,6 +51,8 @@ export function DeliveryPackagesPage() {
   /** The package a confirmation is being asked about, if one is open. */
   const [pendingView, setPendingView] = useState<number | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
+  const rows = useRef<HTMLTableSectionElement>(null);
+  useStaggerInOnce(rows, delivery !== null);
 
   const load = useCallback(async () => {
     if (!id) return null;
@@ -222,9 +221,8 @@ export function DeliveryPackagesPage() {
                   <th className="cell-head" />
                 </tr>
               </thead>
-              <tbody>
+              <tbody ref={rows}>
                 {delivery.packages.map((pkg) => {
-                  const badge = verdictInfo(pkg);
                   const isExpanded = expanded?.label === pkg.label;
                   const preShip = pkg.images.filter((image) => image.phase === "PRE_SHIP");
                   const postReceive = pkg.images.filter((image) => image.phase === "POST_RECEIVE");
@@ -257,31 +255,13 @@ export function DeliveryPackagesPage() {
                         {WORKFLOW_TEXT[pkg.workflowStatus]}
                       </td>
                       <td className="cell">
-                        {pkg.workflowStatus === "CHECKING" ? (
-                          <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold"
-                            style={{ color: "var(--blue)", background: "var(--blue-soft)" }}
-                          >
-                            <span
-                              className="inline-block w-2.5 h-2.5 rounded-full"
-                              style={{ border: "2px solid var(--surface)", borderTopColor: "var(--blue)", animation: "spin .7s linear infinite" }}
-                            />
-                            מבצע בדיקה…
-                          </span>
-                        ) : (
-                          <span
-                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold"
-                            style={{ color: badge.color, background: badge.bg }}
-                          >
-                            {badge.text}
-                          </span>
-                        )}
+                        <VerdictBadge pkg={pkg} />
                       </td>
                       <td className="cell text-left">
                         {pkg.workflowStatus === "SHIPPED" && (
                           <button
                             type="button"
-                            className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold"
+                            className="press px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold"
                             style={{ border: "1px solid var(--border-field)", color: "var(--text)" }}
                             onClick={(event) => {
                               event.stopPropagation();
@@ -294,7 +274,7 @@ export function DeliveryPackagesPage() {
                         {pkg.workflowStatus === "CHECK_FAILED" && (
                           <button
                             type="button"
-                            className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35"
+                            className="press px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35"
                             style={{ border: "1px solid var(--purple)", color: "var(--purple)" }}
                             disabled={retrying === pkg.id}
                             onClick={(event) => {
@@ -318,49 +298,53 @@ export function DeliveryPackagesPage() {
                         onClick={(event) => event.stopPropagation()}
                       >
                         <td colSpan={5} className="px-6 py-5">
-                          {expanded?.mode === "upload" ? (
-                            <ReceivePhotosPanel
-                              packageId={pkg.id}
-                              label={pkg.label}
-                              onPickedCountChange={setPickedCount}
-                              onSubmitted={() => {
-                                setExpanded(null);
-                                load().catch(() => setError("טעינת המשלוח נכשלה"));
-                              }}
-                              onCancel={() => setExpanded(null)}
-                            />
-                          ) : (
-                            <>
-                              <div className="text-[12px] font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
-                                תמונות לפני משלוח
-                              </div>
-                              {preShip.length > 0 ? (
-                                <PhotoGrid images={preShip} />
-                              ) : (
-                                <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                                  אין תמונות
-                                </div>
-                              )}
-
-                              <div className="text-[12px] font-semibold mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>
-                                תמונות בקבלה
-                              </div>
-                              {postReceive.length > 0 ? (
-                                <PhotoGrid images={postReceive} />
-                              ) : (
-                                <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                                  טרם הועלו תמונות קבלה
-                                </div>
-                              )}
-
-                              <ManagerReviewPanel
-                                pkg={pkg}
-                                onReviewed={() =>
-                                  load().catch(() => setError("טעינת המשלוח נכשלה"))
-                                }
+                          {/* Keyed by mode, so switching a row from its photos to the
+                              upload form fades the new content in as well. */}
+                          <FadeIn key={expanded?.mode}>
+                            {expanded?.mode === "upload" ? (
+                              <ReceivePhotosPanel
+                                packageId={pkg.id}
+                                label={pkg.label}
+                                onPickedCountChange={setPickedCount}
+                                onSubmitted={() => {
+                                  setExpanded(null);
+                                  load().catch(() => setError("טעינת המשלוח נכשלה"));
+                                }}
+                                onCancel={() => setExpanded(null)}
                               />
-                            </>
-                          )}
+                            ) : (
+                              <>
+                                <div className="text-[12px] font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                                  תמונות לפני משלוח
+                                </div>
+                                {preShip.length > 0 ? (
+                                  <PhotoGrid images={preShip} />
+                                ) : (
+                                  <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                                    אין תמונות
+                                  </div>
+                                )}
+  
+                                <div className="text-[12px] font-semibold mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>
+                                  תמונות בקבלה
+                                </div>
+                                {postReceive.length > 0 ? (
+                                  <PhotoGrid images={postReceive} />
+                                ) : (
+                                  <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                                    טרם הועלו תמונות קבלה
+                                  </div>
+                                )}
+  
+                                <ManagerReviewPanel
+                                  pkg={pkg}
+                                  onReviewed={() =>
+                                    load().catch(() => setError("טעינת המשלוח נכשלה"))
+                                  }
+                                />
+                              </>
+                            )}
+                          </FadeIn>
                         </td>
                       </tr>
                     ),

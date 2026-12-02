@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "gsap";
+import { useEffect, useRef, useState } from "react";
 import type { DraftPackage } from "../api/client";
 import { discardPhotosWarning } from "../lib/display";
+import { DISTANCE, DURATION, EASE, motionAllowed } from "../lib/motion";
 import { nextPackageLabel } from "../lib/packageLabels";
 import { usePhotoDraft } from "../lib/usePhotoDraft";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -30,6 +33,30 @@ export function PackagesCard({
   const [pendingEdit, setPendingEdit] = useState<DraftPackage | null>(null);
 
   const editingPackage = packages.find((p) => p.id === editingId) ?? null;
+
+  // A package just saved settles into the list, so the employee sees where
+  // the photos went as the upload area empties. Only the new one moves —
+  // the list it joins stays put.
+  const list = useRef<HTMLDivElement>(null);
+  const seen = useRef<Set<string> | null>(null);
+  useGSAP(
+    () => {
+      const ids = packages.map((p) => p.id);
+      const first = seen.current === null;
+      const added = first ? [] : ids.filter((id) => !seen.current!.has(id));
+      seen.current = new Set(ids);
+      if (added.length === 0 || !list.current || !motionAllowed()) return;
+      const rows = added
+        .map((id) => list.current!.querySelector(`[data-package-id="${CSS.escape(id)}"]`))
+        .filter((row): row is Element => row !== null);
+      gsap.fromTo(
+        rows,
+        { opacity: 0, y: -DISTANCE.row },
+        { opacity: 1, y: 0, duration: DURATION.base, ease: EASE.out, clearProps: "opacity,transform" }
+      );
+    },
+    { dependencies: [packages] }
+  );
 
   // Editing loads a saved package's photos into this same draft area, so a
   // non-empty draft does not on its own mean something is unsaved.
@@ -119,12 +146,13 @@ export function PackagesCard({
         </p>
       )}
 
-      <div className="mb-1" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div ref={list} className="mb-1" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {packages.map((pkg) => {
           const isEditing = pkg.id === editingId;
           return (
             <div
               key={pkg.id}
+              data-package-id={pkg.id}
               onClick={() => editPackage(pkg)}
               className="flex items-center justify-between rounded-lg px-4 py-3 cursor-pointer"
               style={{

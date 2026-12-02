@@ -18,7 +18,7 @@ runtime.
 | `src/api/client.ts` | The only module that knows the API's shape |
 | `src/pages/` | One per route |
 | `src/components/` | Reused across pages |
-| `src/lib/` | Display formatting, hooks, label rules |
+| `src/lib/` | Display formatting, hooks, label rules, motion timings |
 
 See [../CONTRIBUTING.md](../CONTRIBUTING.md) for the gates and the workflow,
 and [../docs/user-flows.md](../docs/user-flows.md) for what each screen does.

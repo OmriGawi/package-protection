@@ -1,7 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { gsap } from "gsap";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { prefersReducedMotion, removeMatchMedia } from "../test/motion";
 import { ConfirmDialog } from "./ConfirmDialog";
+
+afterEach(() => {
+  removeMatchMedia();
+  gsap.globalTimeline.clear();
+});
 
 function renderDialog(overrides: Partial<Parameters<typeof ConfirmDialog>[0]> = {}) {
   const onConfirm = vi.fn();
@@ -84,5 +91,19 @@ describe("ConfirmDialog", () => {
 
     await user.click(document.querySelector(".dialog-backdrop") as HTMLElement);
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("is answerable while it is still animating in", async () => {
+    prefersReducedMotion(false);
+    const user = userEvent.setup();
+    const { onCancel } = renderDialog();
+
+    // Mid-entrance — nothing has been played forward — and focus is already
+    // where it belongs and the button already works.
+    const cancel = screen.getByRole("button", { name: "ביטול" });
+    expect(gsap.getTweensOf(screen.getByRole("alertdialog"))).not.toHaveLength(0);
+    expect(cancel).toHaveFocus();
+    await user.click(cancel);
+    expect(onCancel).toHaveBeenCalledOnce();
   });
 });

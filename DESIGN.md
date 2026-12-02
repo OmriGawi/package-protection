@@ -399,6 +399,7 @@ Filled in 2026-09-04 when implementation started, all in **TypeScript**:
 | Vite + React Router | Real URLs (`/deliveries/:id`) rather than the mockup's view-switching, because §4.4's dashboard has to deep-link into a specific package. |
 | Vitest (both sides) + supertest + React Testing Library | |
 | Postgres 16 in Docker Compose locally | Backend runs natively for now; containerizing it is a later step. |
+| GSAP 3 + `@gsap/react` (frontend motion) | Added 2026-12-02 for the in-app motion polish. Licensed under GSAP's own "Standard no-charge" license rather than an OSI one — free for commercial use, but worth a line in any third-party review before this ships inside the company network. |
 | `timestamptz` for datetime columns | A bare `timestamp` stores a wall-clock with no zone attached, so anything reading the DB directly (psql, a BI tool) can't tell it's UTC. Storage stays UTC; conversion to Israel time happens at display, via locale formatting rather than a hardcoded +3 — Israel is UTC+3 in summer but UTC+2 in winter. |
 
 **Code-level documentation** lives in `docs/` — `architecture.md` for module
@@ -1205,3 +1206,29 @@ changelog entries.
   agreement for both panels. The sentence does not print the count — the photos
   are on screen beside the dialog — and addresses one person (שבחרת), matching
   the rest of the app.
+- 2026-12-02: **Subtle motion across the screens people work in.** The ask
+  was a mint.security-style look with GSAP and 3D; the agreed split keeps the
+  3D "wow" for a separate entry page and gives the four working screens motion
+  that confirms what happened and never slows anyone down, since this is a tool
+  used all day. Pages fade and slide 12px in from the inline end on navigation
+  (from the left in RTL) — keyed on the pathname, so filter chips and paging
+  never replay it. Table rows stagger in on a screen's first load only. The
+  dashboard's stat cards count up to their values once. A tamper-check result
+  that replaces the spinner in front of the user is revealed per outcome:
+  INTACT settles with a small overshoot, OPENED gives one short shudder,
+  INCONCLUSIVE dims once, a failed check just fades. A newly saved package
+  settles into the create-delivery list, and an opened evidence panel fades
+  in. The dialog and toast move with GSAP instead of CSS keyframes; the
+  skeleton sweeps with the reading direction and waits 150ms before showing,
+  so fast loads do not flash it; buttons, chips and rows answer a press.
+
+  Two rules hold it together. Everything animated is usable from the first
+  frame — focus lands in the dialog immediately, nothing tweens
+  `pointer-events`, and every tween clears its inline styles when it ends.
+  And `prefers-reduced-motion` shows final states instantly: the counters
+  render their real numbers on the first frame, no badge moves. Timings live
+  in `lib/motion.ts` and as `--motion-*` tokens in `index.css`, tested to
+  agree, so the motion language is one thing — the part meant to be reusable
+  in another app. `ConfirmDialog` and `Toast` now portal to `<body>`: the
+  toast appears on the same frame the page starts sliding, and a transformed
+  ancestor would drag a `position: fixed` element along with it.
