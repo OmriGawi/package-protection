@@ -1,5 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WelcomePage from "./WelcomePage";
 
@@ -79,6 +80,25 @@ describe("WelcomePage", () => {
     for (const link of deliveries) expect(link).toHaveAttribute("href", "/deliveries");
     for (const link of dashboard) expect(link).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "כניסה למערכת" })).toHaveAttribute("href", "/deliveries");
+  });
+
+  it("opens the next screen at the top, not where the entry page was scrolled to", async () => {
+    prefersReducedMotion(true);
+    render(
+      <MemoryRouter initialEntries={["/welcome"]}>
+        <Routes>
+          <Route path="/welcome" element={<WelcomePage />} />
+          <Route path="/dashboard" element={<h1>dashboard</h1>} />
+        </Routes>
+      </MemoryRouter>
+    );
+    vi.mocked(window.scrollTo).mockClear();
+
+    const [roleCard] = screen.getAllByRole("link", { name: /לוח בקרה/ }).slice(-1);
+    await userEvent.click(roleCard);
+
+    expect(screen.getByRole("heading", { name: "dashboard" })).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it("tells the flow in order, in the app's own words", () => {

@@ -1,7 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/Logo";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -27,6 +27,8 @@ export default function WelcomePage() {
   // Written by the scroll trigger, read by the 3D scene every frame.
   const stage = useRef(0);
   const [activeStep, setActiveStep] = useState(0);
+
+  useEffect(() => () => window.scrollTo(0, 0), []);
 
   useGSAP(
     () => {
