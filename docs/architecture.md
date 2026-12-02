@@ -41,11 +41,12 @@ backend/
   src/middleware/          Cross-cutting Express: request id, errors, limits
   src/lib/                 Seams, config, logging, shared helpers
 frontend/
-  src/App.tsx              Routes
+  src/App.tsx              Routes: the entry page, then the work screens in their shell
   src/api/client.ts        The only module that knows the API's shape
   src/pages/               One per route
   src/components/          Reused across pages
-  src/lib/                 Display formatting, hooks, label rules, theme
+  src/components/welcome/  The entry page's scene, its still fallback, its copy
+  src/lib/                 Display formatting, hooks, label rules, theme, motion
   src/index.css            Design tokens and every color in the app
 docs/                      This folder
 ```
@@ -59,6 +60,15 @@ who have. `src/lib/theme.ts` owns that attribute and the stored choice;
 `main.tsx` applies it before the first render so a stored dark choice is not a
 white flash. `src/index.css.test.ts` holds both palettes to WCAG AA and asserts
 the two dark blocks have not drifted apart.
+
+The entry page (`/welcome`, DESIGN.md §4.5) is the only route outside the
+shared shell of header and centred column, and the only one that loads
+lazily. `App.tsx` imports `pages/WelcomePage` dynamically, and that page imports
+`components/welcome/HeroScene` dynamically again, so GSAP lives in the page's
+chunk and three.js in the scene's, and neither is in the bundle the work
+screens load. `lib/motion.ts` decides whether the scene runs at all (reduced
+motion, WebGL), and `lib/themeTokens.ts` hands the scene the resolved token
+colors, since a WebGL material cannot read `var(--brand)`.
 
 The `routes → services → lib` split is the one structural rule on the backend:
 routes own HTTP, services own decisions, lib owns the seams. A service never

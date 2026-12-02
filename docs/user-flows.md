@@ -7,7 +7,9 @@ reasoning behind these flows lives in DESIGN.md §4; this file is the map.
 
 | Route | Screen | DESIGN.md |
 |---|---|---|
-| `/deliveries` | My Deliveries — the landing page | §4.3 |
+| `/` | Redirects to `/welcome` | §4.5 |
+| `/welcome` | Entry page — what the app does, and a way into each role's screen | §4.5 |
+| `/deliveries` | My Deliveries — the Employee's home | §4.3 |
 | `/deliveries/new` | Create Delivery | §4.1 |
 | `/deliveries/:id` | Delivery packages — receive photos, verdicts | §4.2 |
 | `/dashboard` | Inventory Manager dashboard (לוח בקרה) | §4.4 |

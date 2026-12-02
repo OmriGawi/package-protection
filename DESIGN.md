@@ -341,6 +341,52 @@ login — §6, §9), same scope call already made for the rest of the app. Real
 Employee/Inventory-Manager access control is a Keycloak realm-role concern
 for production, not something a no-auth mockup can meaningfully simulate.
 
+### 4.5 Entry page — `/welcome`
+
+**Added 2026-12-02.** `/` used to redirect straight to My Deliveries (§4.3).
+It now lands on an entry page that says what the app is for and routes into
+it: "המשלוחים שלי" (`/deliveries`) for an Employee, "לוח בקרה" (`/dashboard`)
+for an Inventory Manager, plus "כניסה למערכת" in its own header. The work
+screens are unchanged and still reachable directly; a bookmark to
+`/deliveries` never sees the entry page.
+
+The split is deliberate. The work screens are used all day, so motion there
+has to stay small and fast. The entry page is seen once per visit, so it is
+the one place that performs:
+
+- **A 3D package** built in code (three.js via react-three-fiber, no model
+  files): the logo mark's box, with four photo cards that orbit it, a scan
+  plane that sweeps it, and a ring beneath it. It turns slowly and leans
+  toward the pointer.
+- **The product flow, told by scrolling**: five steps — photograph before
+  shipping, ship, receive and photograph, verdict, manager review — each a
+  panel beside the box, which acts each one out: the cards land on the faces,
+  the box lifts and turns, a second scan runs, the ring goes green / red (box
+  opened) / amber (ajar), then settles. Scroll position drives the scene
+  directly (GSAP ScrollTrigger), so scrolling back rewinds it. The badges use
+  the app's own strings from `lib/display.ts`, so the page never names a state
+  differently from the screen behind it.
+- **A pinned closing line** whose words light up as it is scrolled through,
+  then one card per role.
+
+Constraints it is built to:
+
+- **Reduced motion gets a still page**, not a slower one: no scroll-driven
+  animation, no pinning, and an SVG drawing of the same scene in place of the
+  canvas. A browser that cannot report the preference is treated as asking
+  for stillness.
+- **No WebGL, no problem**: the same drawing stands in when a context cannot
+  be created (policy, blocklisted GPU, remote desktop) or when the scene
+  throws later. The rest of the page does not depend on the scene.
+- **The rest of the app pays nothing.** The page is a lazy route and the
+  scene a second lazy chunk inside it, so GSAP and three.js load only on
+  `/welcome`, and three.js only when the scene will actually be shown.
+  Rendering stops while the canvas is off-screen and the device pixel ratio
+  is capped at 1.5.
+- **RTL and both themes**: copy on the reading side, the box beside it; on a
+  phone the box becomes a band across the top. The scene reads its colors
+  from the `index.css` tokens and repaints when the theme changes.
+
 ## 5. ERP Integration
 
 Only two touchpoints, both validation-only (read):
@@ -399,6 +445,7 @@ Filled in 2026-09-04 when implementation started, all in **TypeScript**:
 | Vite + React Router | Real URLs (`/deliveries/:id`) rather than the mockup's view-switching, because §4.4's dashboard has to deep-link into a specific package. |
 | Vitest (both sides) + supertest + React Testing Library | |
 | Postgres 16 in Docker Compose locally | Backend runs natively for now; containerizing it is a later step. |
+| three.js + `@react-three/fiber`, GSAP + `@gsap/react` | Entry page only (§4.5), each behind a lazy import so no work screen loads them. `@react-three/drei` was left out: everything the scene needs is a few lines of plain three. |
 | `timestamptz` for datetime columns | A bare `timestamp` stores a wall-clock with no zone attached, so anything reading the DB directly (psql, a BI tool) can't tell it's UTC. Storage stays UTC; conversion to Israel time happens at display, via locale formatting rather than a hardcoded +3 — Israel is UTC+3 in summer but UTC+2 in winter. |
 
 **Code-level documentation** lives in `docs/` — `architecture.md` for module
@@ -1205,3 +1252,27 @@ changelog entries.
   agreement for both panels. The sentence does not print the count — the photos
   are on screen beside the dialog — and addresses one person (שבחרת), matching
   the rest of the app.
+- 2026-12-02: **An entry page at `/welcome`, and `/` lands on it** (§4.5).
+  Asked for as a mint.security-style front door — 3D, scroll-driven, the
+  works — with the condition that the screens people work in all day must not
+  get slower for it. So the "wow" lives on one page and the work screens are
+  untouched: the page is a lazy route, its 3D scene a second lazy chunk, and
+  the main bundle's size and contents are what they were.
+
+  The page tells the product flow in five scroll panels while a code-built
+  package beside them acts each step out. Scroll position drives the scene
+  through a ref rather than React state, so scrolling costs no re-renders.
+  Four new runtime dependencies came with it (three, `@react-three/fiber`,
+  gsap, `@gsap/react`); drei was not needed.
+
+  The fallbacks are the part most likely to matter on company machines.
+  Reduced motion gets a still page with an SVG drawing of the scene, and so
+  does any browser without WebGL, or one whose GPU fails after the check. The
+  probe runs only when its answer will be used, so a reduced-motion visitor
+  never creates a WebGL context. ScrollTrigger is registered inside the effect
+  rather than at import, because registering it reads `matchMedia`, which
+  jsdom — and so the test suite — does not have.
+
+  The three.js chunk is about 930 kB (250 kB gzipped), over Vite's 500 kB
+  warning. The warning was left on rather than raised: it is the only thing
+  that would notice the main bundle growing past it.

@@ -14,9 +14,9 @@ beforeEach(() => {
   });
 });
 
-function renderApp() {
+function renderApp(path = "/deliveries") {
   return render(
-    <MemoryRouter initialEntries={["/deliveries"]}>
+    <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>
   );
@@ -51,5 +51,27 @@ describe("App shell", () => {
     await waitFor(() =>
       expect(screen.getByRole("main", { name: "תוכן ראשי" })).toBeInTheDocument()
     );
+  });
+
+  it("lands on the entry page at the root URL", async () => {
+    renderApp("/");
+
+    // Lazy-loaded, so it arrives a tick after the shell.
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "יודעים אם החבילה נפתחה בדרך." })
+    ).toBeInTheDocument();
+    // Its own header, not the work screens' nav.
+    expect(screen.queryByRole("link", { name: "המשלוחים שלי", current: "page" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "כניסה למערכת" })).toHaveAttribute("href", "/deliveries");
+    // The skip link still has somewhere to land.
+    expect(screen.getByRole("main", { name: "תוכן ראשי" })).toHaveAttribute("id", "main");
+  });
+
+  it("keeps the header on an unknown path, so the way back stays on screen", () => {
+    renderApp("/no-such-page");
+
+    expect(screen.getByRole("link", { name: "המשלוחים שלי" })).toHaveAttribute("href", "/deliveries");
+    expect(screen.getByRole("main", { name: "תוכן ראשי" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /יודעים אם החבילה/ })).not.toBeInTheDocument();
   });
 });

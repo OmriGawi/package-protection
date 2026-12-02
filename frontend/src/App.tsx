@@ -1,9 +1,14 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppHeader } from "./components/AppHeader";
 import { CreateDeliveryPage } from "./pages/CreateDeliveryPage";
 import { DeliveriesPage } from "./pages/DeliveriesPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DeliveryPackagesPage } from "./pages/DeliveryPackagesPage";
+
+/** The entry page carries GSAP (and, one import further, three.js). Loading it
+ *  lazily is what keeps the work screens' bundle the size it was. */
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 
 export default function App() {
   return (
@@ -13,16 +18,39 @@ export default function App() {
       <a href="#main" className="sr-only skip-link">
         דילוג לתוכן הראשי
       </a>
-      <AppHeader />
-      <main id="main" aria-label="תוכן ראשי" className="max-w-7xl mx-auto px-8 py-10">
-        <Routes>
-          <Route path="/" element={<Navigate to="/deliveries" replace />} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/welcome" replace />} />
+        {/* Full-bleed, with its own header: it is not one of the work screens. */}
+        <Route
+          path="/welcome"
+          element={
+            <Suspense fallback={<main id="main" aria-label="תוכן ראשי" aria-busy="true" />}>
+              <WelcomePage />
+            </Suspense>
+          }
+        />
+        <Route element={<AppShell />}>
           <Route path="/deliveries" element={<DeliveriesPage />} />
           <Route path="/deliveries/new" element={<CreateDeliveryPage />} />
           <Route path="/deliveries/:id" element={<DeliveryPackagesPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-        </Routes>
-      </main>
+          {/* An unknown path keeps the header, as it did before the entry page:
+              the way back to a real screen stays on screen. */}
+          <Route path="*" element={null} />
+        </Route>
+      </Routes>
     </div>
+  );
+}
+
+/** The header and the centred column every work screen sits in. */
+function AppShell() {
+  return (
+    <>
+      <AppHeader />
+      <main id="main" aria-label="תוכן ראשי" className="max-w-7xl mx-auto px-8 py-10">
+        <Outlet />
+      </main>
+    </>
   );
 }
