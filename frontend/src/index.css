@@ -161,7 +161,7 @@
 }
 
 /* The CSS half of the motion language (design direction A, "Seal") — hover,
-   press, the skeleton. The rest lives in src/lib/motion.ts, and
+   press. The rest lives in src/lib/motion.ts, and
    motion.test.ts holds these to its numbers. Not themed: light and dark move
    identically. */
 :root {
@@ -638,38 +638,14 @@ table {
   display: block;
   height: 11px;
   border-radius: 999px;
-  /* A lighter band sweeping across a bar, in two stops of the same tint scale
-     so it reads in both themes. Three widths wide so the band starts and ends
-     off the bar, and the loop has no visible seam. */
-  background: linear-gradient(
-      90deg,
-      var(--tint-strong) 35%,
-      var(--tint-pulse) 50%,
-      var(--tint-strong) 65%
-    )
-    0 0 / 300% 100%;
-  /* Held back a moment before it shows at all: most first pages arrive inside
-     that window, and a skeleton that flashes for 80ms reads as a glitch. */
-  animation: skeleton-in var(--motion-hover) var(--ease-out-quart) 150ms both,
-    skeleton-sweep 1.4s ease-in-out infinite;
+  background: var(--tint-strong);
+  animation: skeleton-pulse 1.3s ease-in-out infinite;
 }
-@keyframes skeleton-in {
-  from {
-    opacity: 0;
+@keyframes skeleton-pulse {
+  50% {
+    /* A second stop on the same scale, so the pulse reads in both themes. */
+    background: var(--tint-pulse);
   }
-}
-/* Left to right, the way an LTR line reads… */
-@keyframes skeleton-sweep {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-/* …and right to left here, the way this one does. */
-[dir="rtl"] .skeleton {
-  animation-direction: normal, reverse;
 }
 
 /* Confirmation that a just-created delivery is the row you are looking at.

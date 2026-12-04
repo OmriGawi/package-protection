@@ -13,7 +13,7 @@
  * thing that waits on an animation is the page exit — 220ms, during which the
  * page being left still answers every click.
  *
- * `index.css` carries the CSS half (button press, hover, the skeleton) as
+ * `index.css` carries the CSS half (button press, hover) as
  * `--motion-*` and `--ease-*` tokens; `motion.test.ts` holds those to the
  * values below.
  */

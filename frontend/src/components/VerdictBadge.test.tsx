@@ -97,6 +97,20 @@ describe("VerdictBadge", () => {
     expect(landing.options.delay).toBe(animationsOf(rule)[0].options.duration);
   });
 
+  it("lands a confirmed verdict once, without striking it through", () => {
+    motionOn();
+    const { rerender, container } = render(inRow(opened));
+    rerender(inRow({ ...opened, verdictSource: "MANUAL" }));
+
+    // Confirming the tamper check's verdict replaces nothing, so there is no
+    // trail: one stamp, stamped down again with its row.
+    expect(container.querySelector("del")).toBeNull();
+    expect(screen.queryByText("(הוחלף)", { exact: false })).toBeNull();
+    const stamp = screen.getByText("נפתחה");
+    expect(animationsOf(stamp)).toHaveLength(1);
+    expect(animationsOf(stamp.closest("tr")!)).toHaveLength(1);
+  });
+
   it("keeps the struck-through trail with reduced motion, just without drawing it", () => {
     prefersReducedMotion(true);
     installAnimations();

@@ -32,7 +32,8 @@ the only way forward is a retry.
 On the delivery's packages page a verdict is shown as an ink stamp in its
 color. One that arrives while the page is open — the spinner giving way to
 the result — is stamped down in front of the user; a manager's override on
-that page strikes through the old stamp and stamps the new one beside it.
+that page strikes through the old stamp and stamps the new one beside it,
+while one that confirms the verdict just stamps it down again.
 `CHECK_FAILED` and a package with no verdict yet keep the ordinary badge.
 
 ## Shipping (§4.1)

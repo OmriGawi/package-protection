@@ -71,7 +71,8 @@ direction A ("Seal") and the gestures built from them — `stampIn`,
 asserts the two agree. `src/lib/useMotion.ts` is the hooks the screens use:
 `usePageTransition` (App renders `<Routes location>` from it, so the page being
 left stays on screen, inert, for its 220ms exit; keyed on pathname, so
-filters never replay it), `useFileInOnce` (a table's first load only) and `usePinNew`.
+filters never replay it, and a replace such as the `/` redirect skips it),
+`useFileInOnce` (a table's first load only) and `usePinNew`.
 `VerdictBadge` lands the verdict stamp; `StampInk`, rendered once by App,
 defines the SVG ink filter `.stamp` prints through, and the stamp's face is
 Frank Ruhl Libre, self-hosted under `public/fonts/` with its OFL licence.

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import type { Location } from "react-router-dom";
+import { useNavigationType, type Location } from "react-router-dom";
 import { fileIn, motionAllowed, pageIn, pageOut, pinIn } from "./motion";
 
 /**
@@ -9,7 +9,8 @@ import { fileIn, motionAllowed, pageIn, pageOut, pinIn } from "./motion";
  * aside for 220ms and the new one arrives in its place. A change that keeps
  * the pathname — a filter chip, a page of results, a search keystroke, all
  * search params — swaps straight through, so working a screen never replays
- * it. With motion off it is a plain pass-through.
+ * it. So does a replace — the `/` redirect — which has no page to step
+ * aside. With motion off it is a plain pass-through.
  *
  * `leaving` is true for those 220ms; the caller makes the page that is
  * leaving inert, because it is a page the user has already acted to leave —
@@ -29,7 +30,8 @@ export function usePageTransition(
     latest.current = location;
   });
 
-  const leaving = location.pathname !== shown.pathname;
+  const navigation = useNavigationType();
+  const leaving = location.pathname !== shown.pathname && navigation !== "REPLACE";
   // Adjusted during render rather than in an effect (React's pattern for
   // state derived from a changing prop): anything that is not a page change,
   // or any change while motion is off, is shown immediately.

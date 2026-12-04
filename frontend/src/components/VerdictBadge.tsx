@@ -17,7 +17,8 @@ type Moment = { kind: "landed" | "overridden"; id: number } | null;
  * verdict that was already in when the page loaded is old news and is simply
  * there. When a manager overrides a verdict (§4.4.5) on this screen, a rule
  * is drawn through the old stamp and the new one lands beside it, so the
- * custody trail stays visible for as long as the page is open.
+ * custody trail stays visible for as long as the page is open. A manager who
+ * confirms the verdict replaces nothing, so the same stamp just lands again.
  *
  * CHECK_FAILED and a missing verdict are not verdicts, so they keep the
  * app's ordinary pill badge.
@@ -34,11 +35,12 @@ export function VerdictBadge({ pkg }: { pkg: Shown }) {
   const [moment, setMoment] = useState<Moment>(null);
   if (seen.checking !== checking || seen.verdict !== pkg.verdict || seen.source !== pkg.verdictSource) {
     const nextId = (moment?.id ?? 0) + 1;
-    if (seen.checking && stamped) {
-      setMoment({ kind: "landed", id: nextId });
-    } else if (seen.source === "API" && pkg.verdictSource === "MANUAL" && seen.verdict && stamped) {
+    const reviewed = seen.source === "API" && pkg.verdictSource === "MANUAL" && stamped;
+    if (reviewed && seen.verdict && seen.verdict !== pkg.verdict) {
       setSuperseded(seen.verdict);
       setMoment({ kind: "overridden", id: nextId });
+    } else if ((seen.checking || reviewed) && stamped) {
+      setMoment({ kind: "landed", id: nextId });
     }
     setSeen({ checking, verdict: pkg.verdict, source: pkg.verdictSource });
   }

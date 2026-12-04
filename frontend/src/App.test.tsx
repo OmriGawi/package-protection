@@ -99,6 +99,22 @@ describe("moving between pages", () => {
     expect(entrance.options.duration).toBe(360);
   });
 
+  it("follows the root redirect without an exit", async () => {
+    prefersReducedMotion(false);
+    installAnimations();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>
+    );
+
+    // `/` renders nothing, so there is no page to step aside: the deliveries
+    // page is there at once, and nothing has played the 220ms exit.
+    expect(heading("המשלוחים שלי")).toBeInTheDocument();
+    expect(screen.getByRole("main").firstElementChild).not.toHaveAttribute("inert");
+    expect(animations().filter((entry) => entry.options.duration === 220)).toHaveLength(0);
+  });
+
   it("swaps pages at once with reduced motion", async () => {
     prefersReducedMotion(true);
     installAnimations();

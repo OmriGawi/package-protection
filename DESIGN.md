@@ -1223,10 +1223,12 @@ changelog entries.
   in when the page loads are stamped but do not move. When a manager
   overrides a verdict on that page, a rule is drawn through the old stamp
   (kept as `<del>`) and the new one lands beside it, so the custody trail
-  stays visible while the page is open. Everything else is quieter: rows
+  stays visible while the page is open; a manager who confirms the verdict
+  replaces nothing, so that stamp just lands again. Everything else is quieter: rows
   file in on a screen's first load only, new photos are pinned to the board,
   pages slide 24px in from the inline end (the left, in RTL) after the old
-  one steps aside in 220ms — inert while it does, so a submit button that
+  one steps aside in 220ms (not for the `/` redirect, which has nothing to
+  step aside) — inert while it does, so a submit button that
   re-enabled as the page navigated away cannot file a delivery twice — dialogs rise, toasts print out like a receipt,
   and buttons press 3px down.
 
