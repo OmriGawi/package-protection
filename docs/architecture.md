@@ -60,21 +60,29 @@ who have. `src/lib/theme.ts` owns that attribute and the stored choice;
 white flash. `src/index.css.test.ts` holds both palettes to WCAG AA and asserts
 the two dark blocks have not drifted apart.
 
-Motion has the same single-source rule. `src/lib/motion.ts` holds the
-durations, distances and eases (GSAP's half), and `--motion-*` / `--ease-out` in
-`index.css` hold the CSS half for hover and press; `motion.test.ts` asserts the
-`--motion-*` durations match GSAP's. The CSS ease is set separately and is not
-checked against GSAP's. `src/lib/useMotion.ts` is the hooks the screens use — the page
-entrance (`usePageEnter`, keyed on pathname so filters never replay it), the
-first-load row stagger, the dashboard count-up — and `VerdictBadge` plays the
-tamper-check reveal. Every one of them asks `motionAllowed()` first, which is
-false under `prefers-reduced-motion` and wherever `matchMedia` is missing
-(jsdom included), so the final state is always what renders by default and the
-test suites never meet a running tween unless they ask for one
-(`src/test/motion.ts`). Nothing animated blocks input, and every tween clears
-its inline styles when it ends; `ConfirmDialog` and `Toast` portal to `<body>`
-because a transformed page wrapper would otherwise carry their
-`position: fixed` along with it.
+Motion has the same single-source rule, and no library: it runs on the
+browser's Web Animations API (`element.animate`), so an animation never writes
+an inline style and the stylesheet is always the resting state.
+`src/lib/motion.ts` holds every duration, distance and easing of design
+direction A ("Seal") and the gestures built from them — `stampIn`,
+`strikeThrough`, `fileIn`, `pinIn`, `pageIn`/`pageOut`, `dialogIn`,
+`receiptOut`/`receiptAway`. `index.css` holds the CSS half (`--motion-*`,
+`--ease-out-quart`, `--press-depth`) for hover and press, and `motion.test.ts`
+asserts the two agree. `src/lib/useMotion.ts` is the hooks the screens use:
+`usePageTransition` (App renders `<Routes location>` from it, so the page being
+left stays on screen, inert, for its 220ms exit; keyed on pathname, so
+filters never replay it), `useFileInOnce` (a table's first load only) and `usePinNew`.
+`VerdictBadge` lands the verdict stamp; `StampInk`, rendered once by App,
+defines the SVG ink filter `.stamp` prints through, and the stamp's face is
+Frank Ruhl Libre, self-hosted under `public/fonts/` with its OFL licence.
+
+Every gesture asks `motionAllowed()` first, which is false under
+`prefers-reduced-motion` and wherever `matchMedia` or `element.animate` is
+missing (jsdom included), so the final state is what renders by default and
+the test suites meet an animation only when they install the recording stub
+in `src/test/motion.ts`. Nothing animated blocks input. `ConfirmDialog` and
+`Toast` portal to `<body>` because the transformed page wrapper would
+otherwise carry their `position: fixed` along with it.
 
 The `routes → services → lib` split is the one structural rule on the backend:
 routes own HTTP, services own decisions, lib owns the seams. A service never

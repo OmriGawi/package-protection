@@ -1,133 +1,112 @@
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { DISTANCE, DURATION, EASE, inlineSign, motionAllowed, staggerAmount } from "./motion";
-
-gsap.registerPlugin(useGSAP);
+import type { Location } from "react-router-dom";
+import { fileIn, motionAllowed, pageIn, pageOut, pinIn } from "./motion";
 
 /**
- * The page wrapper's arrival: a short fade while it slides in from the inline
- * end — from the left in this RTL app, from the right in a LTR one.
+ * Which location the page area should render, and the wrapper to animate.
  *
- * Keyed on the pathname, not the whole location, so a filter chip or a page
- * of results (both search params) does not replay it under the user.
+ * A new pathname does not replace the page at once: the current one steps
+ * aside for 220ms and the new one arrives in its place. A change that keeps
+ * the pathname — a filter chip, a page of results, a search keystroke, all
+ * search params — swaps straight through, so working a screen never replays
+ * it. With motion off it is a plain pass-through.
  *
- * Opacity and transform only, both cleared when it finishes: the content is
- * clickable and focusable on the first frame, and no inline transform is left
- * on an ancestor of anything `position: fixed`.
+ * `leaving` is true for those 220ms; the caller makes the page that is
+ * leaving inert, because it is a page the user has already acted to leave —
+ * its submit button, re-enabled once the request that navigated away
+ * resolved, must not file the same delivery twice. The header stays live, so
+ * a second navigation during the exit simply becomes where it ends up.
  */
-export function usePageEnter(target: RefObject<HTMLElement | null>, pathname: string) {
-  useGSAP(
-    () => {
-      const element = target.current;
-      if (!element || !motionAllowed()) return;
-      gsap.fromTo(
-        element,
-        { opacity: 0, x: inlineSign(element) * DISTANCE.page },
-        {
-          opacity: 1,
-          x: 0,
-          duration: DURATION.page,
-          ease: EASE.out,
-          clearProps: "opacity,transform",
-          overwrite: true,
-        }
-      );
-    },
-    { dependencies: [pathname] }
-  );
+export function usePageTransition(
+  location: Location,
+  wrapper: RefObject<HTMLElement | null>
+): { shown: Location; leaving: boolean } {
+  const [shown, setShown] = useState(location);
+  // Where the transition should end up when the exit finishes — the newest
+  // location, which a second click during the exit may have changed.
+  const latest = useRef(location);
+  useLayoutEffect(() => {
+    latest.current = location;
+  });
+
+  const leaving = location.pathname !== shown.pathname;
+  // Adjusted during render rather than in an effect (React's pattern for
+  // state derived from a changing prop): anything that is not a page change,
+  // or any change while motion is off, is shown immediately.
+  if (location !== shown && (!leaving || !motionAllowed())) setShown(location);
+  const exiting = leaving && motionAllowed();
+
+  const exit = useRef<Animation | null>(null);
+  useLayoutEffect(() => {
+    const element = wrapper.current;
+    if (!exiting || exit.current || !element) return;
+    const animation = pageOut(element);
+    exit.current = animation;
+    // Null only if motion was switched off between render and now; the new
+    // page then shows on the next tick.
+    const done = animation ? animation.finished : Promise.resolve();
+    done.then(
+      () => {
+        exit.current = null;
+        setShown(latest.current);
+      },
+      () => {
+        exit.current = null;
+      }
+    );
+    // The exit no longer applies — the user went back to the page that was
+    // leaving — so it stops where it is rather than hiding that page.
+    return () => animation?.cancel();
+  }, [exiting, wrapper]);
+
+  useLayoutEffect(() => {
+    const element = wrapper.current;
+    if (!element) return;
+    // Drops the exit's held end state before the new page arrives.
+    for (const animation of element.getAnimations?.() ?? []) animation.cancel();
+    pageIn(element);
+  }, [shown.pathname, wrapper]);
+
+  return { shown: exiting ? shown : location, leaving: exiting };
 }
 
 /**
- * Staggers a table's rows in the first time it has data, and never again.
+ * Files a table's rows in the first time it has data, and never again.
  *
  * "First time" is the point: a filter chip, a search keystroke or a background
  * poll swaps the rows too, and replaying the entrance on each of those would
- * be motion on every click in a screen people work in all day. Reset only by
- * remounting — arriving on the page again.
+ * be motion on every click in a screen people work in all day. Only rows that
+ * are on screen take part — the rest are already where they belong when the
+ * user scrolls to them.
  */
-export function useStaggerInOnce(body: RefObject<HTMLElement | null>, ready: boolean) {
+export function useFileInOnce(body: RefObject<HTMLElement | null>, ready: boolean) {
   const played = useRef(false);
-  useGSAP(
-    () => {
-      if (!ready || played.current) return;
-      played.current = true;
-      const element = body.current;
-      if (!element || !motionAllowed()) return;
-      const rows = element.querySelectorAll(":scope > tr");
-      if (rows.length === 0) return;
-      gsap.fromTo(
-        rows,
-        { opacity: 0, y: DISTANCE.row },
-        {
-          opacity: 1,
-          y: 0,
-          duration: DURATION.base,
-          ease: EASE.out,
-          stagger: { amount: staggerAmount(rows.length) },
-          clearProps: "opacity,transform",
-        }
-      );
-    },
-    { dependencies: [ready] }
-  );
-}
-
-/** A plain fade-and-settle for something that has just been opened in place
- *  — the evidence panel under a package row. */
-export function useFadeIn(target: RefObject<HTMLElement | null>) {
-  useGSAP(() => {
-    const element = target.current;
+  useLayoutEffect(() => {
+    if (!ready || played.current) return;
+    played.current = true;
+    const element = body.current;
     if (!element || !motionAllowed()) return;
-    gsap.fromTo(
-      element,
-      { opacity: 0, y: -DISTANCE.row },
-      { opacity: 1, y: 0, duration: DURATION.base, ease: EASE.out, clearProps: "opacity,transform" }
+    const rows = Array.from(element.querySelectorAll(":scope > tr")).filter(
+      (row) => row.getBoundingClientRect().top < window.innerHeight
     );
-  });
+    fileIn(rows);
+  }, [ready, body]);
 }
 
 /**
- * The number to show for a counter that counts up the first time it gets a
- * value, then simply follows it.
- *
- * Returns `target` itself whenever it is not mid-count, so with reduced motion
- * (or before any data) the very first render already shows the final number —
- * there is no frame where a manager sees a 0 that is not true. The count runs
- * once per mount: later changes snap, because they are corrections, not news.
+ * Pins newly added photos: every element under `grid` carrying a `data-pin`
+ * id it has not seen before. Whatever is there on mount is already pinned.
  */
-export function useCountUp(target: number | null): number | null {
-  // Tagged with the target it is counting towards, so a frame left over from
-  // a count that a new value interrupted is never shown against that value.
-  const [frame, setFrame] = useState<{ of: number; value: number } | null>(null);
-  const [started, setStarted] = useState(false);
-  // The effect's copy of `started`: it must not re-run, and kill its own
-  // tween, just because the tween reported that it began.
-  const startedRef = useRef(false);
-
-  const willCount = target !== null && target > 0 && !started && motionAllowed();
-
-  // Layout, not passive, so the tween exists before the first paint of 0.
+export function usePinNew(grid: RefObject<HTMLElement | null>, ids: string[]) {
+  const seen = useRef<Set<string> | null>(null);
+  const key = ids.join("|");
   useLayoutEffect(() => {
-    if (target === null || target <= 0 || startedRef.current || !motionAllowed()) return;
-    const proxy = { value: 0 };
-    const tween = gsap.to(proxy, {
-      value: target,
-      duration: DURATION.count,
-      ease: "power3.out",
-      onStart: () => {
-        startedRef.current = true;
-        setStarted(true);
-      },
-      onUpdate: () => setFrame({ of: target, value: Math.round(proxy.value) }),
-      onComplete: () => setFrame(null),
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [target]);
-
-  if (target === null) return null;
-  if (willCount) return 0;
-  return frame && frame.of === target ? frame.value : target;
+    const element = grid.current;
+    const before = seen.current;
+    seen.current = new Set(key ? key.split("|") : []);
+    if (!element || before === null || !motionAllowed()) return;
+    for (const child of Array.from(element.querySelectorAll<HTMLElement>("[data-pin]"))) {
+      if (!before.has(child.dataset.pin ?? "")) pinIn(child);
+    }
+  }, [key, grid]);
 }

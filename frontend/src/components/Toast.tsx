@@ -1,8 +1,6 @@
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { DISTANCE, DURATION, EASE, motionAllowed } from "../lib/motion";
+import { receiptAway, receiptOut } from "../lib/motion";
 
 const AUTO_DISMISS_MS = 9000;
 
@@ -33,39 +31,33 @@ export function Toast({ title, detail, onDismiss }: ToastProps) {
   });
 
   const toast = useRef<HTMLDivElement>(null);
-  // Drops in from the edge it is pinned to — the top, so the same in RTL.
-  const { contextSafe } = useGSAP(() => {
-    if (!motionAllowed()) return;
-    gsap.fromTo(
-      toast.current,
-      { opacity: 0, y: -DISTANCE.toast },
-      { opacity: 1, y: 0, duration: DURATION.base, ease: EASE.out, clearProps: "opacity,transform" }
-    );
-  });
+  // Slips out from the edge it is pinned to, like a receipt printing — the
+  // top, so the same in RTL.
+  useLayoutEffect(() => {
+    if (toast.current) receiptOut(toast.current);
+  }, []);
 
-  // The way out is quicker than the way in and only ever cosmetic: the toast
-  // blocks nothing, so the extra beat before it unmounts costs nobody a click.
-  const leave = contextSafe(() => {
-    const element = toast.current;
-    if (!element || !motionAllowed()) {
+  // Torn back off, quicker, before it unmounts. Only ever cosmetic: the toast
+  // blocks nothing, so the extra beat costs nobody a click. A second close
+  // while the first is running is the same close.
+  const leaving = useRef(false);
+  const leave = useRef(() => {
+    if (leaving.current) return;
+    leaving.current = true;
+    const away = toast.current ? receiptAway(toast.current) : null;
+    if (!away) {
       dismiss.current();
       return;
     }
-    gsap.to(element, {
-      opacity: 0,
-      y: -DISTANCE.toast / 2,
-      duration: DURATION.fast,
-      ease: EASE.in,
-      overwrite: true,
-      onComplete: () => dismiss.current(),
-    });
+    away.finished.then(
+      () => dismiss.current(),
+      () => dismiss.current()
+    );
   });
 
   useEffect(() => {
-    const timer = setTimeout(leave, AUTO_DISMISS_MS);
+    const timer = setTimeout(() => leave.current(), AUTO_DISMISS_MS);
     return () => clearTimeout(timer);
-    // Armed once, as above; `leave` reads everything it needs through refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return createPortal(
@@ -106,7 +98,7 @@ export function Toast({ title, detail, onDismiss }: ToastProps) {
 
       <button
         type="button"
-        onClick={leave}
+        onClick={() => leave.current()}
         aria-label="סגירת ההודעה"
         className="shrink-0"
         style={{ color: "var(--text-secondary)", background: "none", border: "none", cursor: "pointer", padding: 0 }}

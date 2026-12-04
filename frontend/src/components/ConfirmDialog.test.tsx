@@ -1,13 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { gsap } from "gsap";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { prefersReducedMotion, removeMatchMedia } from "../test/motion";
+import { animationsOf, installAnimations, prefersReducedMotion, removeMotionSupport } from "../test/motion";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 afterEach(() => {
-  removeMatchMedia();
-  gsap.globalTimeline.clear();
+  removeMotionSupport();
 });
 
 function renderDialog(overrides: Partial<Parameters<typeof ConfirmDialog>[0]> = {}) {
@@ -95,13 +93,17 @@ describe("ConfirmDialog", () => {
 
   it("is answerable while it is still animating in", async () => {
     prefersReducedMotion(false);
+    installAnimations();
     const user = userEvent.setup();
     const { onCancel } = renderDialog();
 
-    // Mid-entrance — nothing has been played forward — and focus is already
-    // where it belongs and the button already works.
+    // Mid-entrance — nothing has finished — and focus is already where it
+    // belongs and the button already works.
     const cancel = screen.getByRole("button", { name: "ביטול" });
-    expect(gsap.getTweensOf(screen.getByRole("alertdialog"))).not.toHaveLength(0);
+    const [rise] = animationsOf(screen.getByRole("alertdialog"));
+    // Design study: "A dialog rises 24px over 320ms".
+    expect(rise.options.duration).toBe(320);
+    expect(rise.keyframes[0].transform).toBe("translateY(24px)");
     expect(cancel).toHaveFocus();
     await user.click(cancel);
     expect(onCancel).toHaveBeenCalledOnce();

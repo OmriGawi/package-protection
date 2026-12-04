@@ -1,52 +1,21 @@
 import { render, screen } from "@testing-library/react";
-import { gsap } from "gsap";
 import { useRef } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { finishAllTweens, prefersReducedMotion, removeMatchMedia } from "../test/motion";
-import { useCountUp, useStaggerInOnce } from "./useMotion";
+import { animationsOf, installAnimations, prefersReducedMotion, removeMotionSupport } from "../test/motion";
+import { useFileInOnce, usePinNew } from "./useMotion";
 
 afterEach(() => {
-  removeMatchMedia();
-  gsap.globalTimeline.clear();
+  removeMotionSupport();
 });
 
-function Counter({ value }: { value: number | null }) {
-  return <span data-testid="count">{useCountUp(value) ?? "—"}</span>;
+function motionOn() {
+  prefersReducedMotion(false);
+  installAnimations();
 }
-
-describe("useCountUp", () => {
-  it("shows the final number on the first frame with reduced motion", () => {
-    prefersReducedMotion(true);
-    const { rerender } = render(<Counter value={null} />);
-    rerender(<Counter value={1700} />);
-
-    expect(screen.getByTestId("count")).toHaveTextContent("1700");
-  });
-
-  it("counts up from zero, and lands exactly on the value", () => {
-    prefersReducedMotion(false);
-    const { rerender } = render(<Counter value={null} />);
-    rerender(<Counter value={1700} />);
-
-    expect(screen.getByTestId("count")).toHaveTextContent("0");
-    finishAllTweens();
-    expect(screen.getByTestId("count")).toHaveTextContent("1700");
-  });
-
-  it("counts only once — a later value snaps", () => {
-    prefersReducedMotion(false);
-    const { rerender } = render(<Counter value={null} />);
-    rerender(<Counter value={12} />);
-    finishAllTweens();
-
-    rerender(<Counter value={13} />);
-    expect(screen.getByTestId("count")).toHaveTextContent("13");
-  });
-});
 
 function Table({ rows }: { rows: string[] | null }) {
   const body = useRef<HTMLTableSectionElement>(null);
-  useStaggerInOnce(body, rows !== null);
+  useFileInOnce(body, rows !== null);
   return (
     <table>
       <tbody ref={body}>
@@ -60,36 +29,70 @@ function Table({ rows }: { rows: string[] | null }) {
   );
 }
 
-describe("useStaggerInOnce", () => {
+describe("useFileInOnce", () => {
   const rowOf = (text: string) => screen.getByText(text).closest("tr")!;
 
-  it("staggers the first rows in, and not the rows a filter swaps in later", () => {
-    prefersReducedMotion(false);
+  it("files the first rows in, 35ms apart", () => {
+    motionOn();
     const { rerender } = render(<Table rows={null} />);
     rerender(<Table rows={["a", "b"]} />);
 
-    expect(gsap.getTweensOf(rowOf("a"))).toHaveLength(1);
+    expect(animationsOf(rowOf("a"))[0].options.delay).toBe(0);
+    expect(animationsOf(rowOf("b"))[0].options.delay).toBe(35);
+  });
 
+  it("does not file in the rows a filter swaps in later", () => {
+    motionOn();
+    const { rerender } = render(<Table rows={null} />);
+    rerender(<Table rows={["a"]} />);
     rerender(<Table rows={["c"]} />);
-    expect(gsap.getTweensOf(rowOf("c"))).toHaveLength(0);
+
+    expect(animationsOf(rowOf("c"))).toHaveLength(0);
   });
 
   it("leaves the rows alone with reduced motion", () => {
     prefersReducedMotion(true);
+    installAnimations();
     const { rerender } = render(<Table rows={null} />);
     rerender(<Table rows={["a"]} />);
 
-    expect(gsap.getTweensOf(rowOf("a"))).toHaveLength(0);
-    expect(rowOf("a").getAttribute("style")).toBeNull();
+    expect(animationsOf(rowOf("a"))).toHaveLength(0);
+  });
+});
+
+function Board({ ids }: { ids: string[] }) {
+  const grid = useRef<HTMLDivElement>(null);
+  usePinNew(grid, ids);
+  return (
+    <div ref={grid}>
+      {ids.map((id) => (
+        <div key={id} data-pin={id}>
+          {id}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+describe("usePinNew", () => {
+  it("pins only the photos added after it mounted", () => {
+    motionOn();
+    const { rerender } = render(<Board ids={["p1"]} />);
+    rerender(<Board ids={["p1", "p2"]} />);
+
+    expect(animationsOf(screen.getByText("p1"))).toHaveLength(0);
+    // Design study: drops 12px and scales 1.04 → 1 over 320ms.
+    const [pin] = animationsOf(screen.getByText("p2"));
+    expect(pin.options.duration).toBe(320);
+    expect(pin.keyframes[0].transform).toBe("translateY(-12px) scale(1.04)");
   });
 
-  it("leaves no inline style behind once the rows have arrived", () => {
-    prefersReducedMotion(false);
-    const { rerender } = render(<Table rows={null} />);
-    rerender(<Table rows={["a"]} />);
-    finishAllTweens();
+  it("pins nothing with reduced motion", () => {
+    prefersReducedMotion(true);
+    installAnimations();
+    const { rerender } = render(<Board ids={["p1"]} />);
+    rerender(<Board ids={["p1", "p2"]} />);
 
-    expect(rowOf("a").style.opacity).toBe("");
-    expect(rowOf("a").style.transform).toBe("");
+    expect(animationsOf(screen.getByText("p2"))).toHaveLength(0);
   });
 });

@@ -29,6 +29,12 @@ A verdict is `INTACT`, `OPENED` or `INCONCLUSIVE`. `CHECK_FAILED` is not a
 verdict — the call itself did not complete, so there is nothing to report and
 the only way forward is a retry.
 
+On the delivery's packages page a verdict is shown as an ink stamp in its
+color. One that arrives while the page is open — the spinner giving way to
+the result — is stamped down in front of the user; a manager's override on
+that page strikes through the old stamp and stamps the new one beside it.
+`CHECK_FAILED` and a package with no verdict yet keep the ordinary badge.
+
 ## Shipping (§4.1)
 
 One continuous page, not a wizard. The packages card is present from the start

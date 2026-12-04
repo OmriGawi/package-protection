@@ -1,8 +1,10 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import * as apiClient from "./api/client";
+import { animations, finishAll, installAnimations, prefersReducedMotion, removeMotionSupport } from "./test/motion";
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -12,6 +14,10 @@ beforeEach(() => {
     page: 1,
     pageSize: 20,
   });
+});
+
+afterEach(() => {
+  removeMotionSupport();
 });
 
 function renderApp() {
@@ -51,5 +57,58 @@ describe("App shell", () => {
     await waitFor(() =>
       expect(screen.getByRole("main", { name: "תוכן ראשי" })).toBeInTheDocument()
     );
+  });
+});
+
+describe("moving between pages", () => {
+  beforeEach(() => {
+    vi.spyOn(apiClient, "listPackages").mockResolvedValue({
+      items: [],
+      stats: { total: 0, opened: 0, inconclusive: 0, checkFailed: 0, pending: 0 },
+      total: 0,
+      page: 1,
+      pageSize: 20,
+    });
+  });
+
+  const heading = (name: string) => screen.queryByRole("heading", { level: 1, name });
+
+  it("lets the page being left step aside before the next one arrives", async () => {
+    prefersReducedMotion(false);
+    installAnimations();
+    const user = userEvent.setup();
+    renderApp();
+    await waitFor(() => expect(heading("המשלוחים שלי")).toBeInTheDocument());
+
+    await user.click(screen.getByRole("link", { name: "לוח בקרה" }));
+
+    // Mid-exit: still the old page, but one the user has already left — it
+    // takes no more clicks — while the header still does.
+    expect(heading("המשלוחים שלי")).toBeInTheDocument();
+    expect(screen.getByRole("main").firstElementChild).toHaveAttribute("inert");
+    expect(screen.getByRole("link", { name: "לוח בקרה" })).not.toHaveAttribute("inert");
+    const exit = animations().at(-1)!;
+    expect(exit.options.duration).toBe(220);
+
+    await finishAll();
+    expect(heading("לוח בקרה")).toBeInTheDocument();
+    expect(screen.getByRole("main").firstElementChild).not.toHaveAttribute("inert");
+    expect(heading("המשלוחים שלי")).not.toBeInTheDocument();
+    // …and it arrives, in the same place, with its own entrance.
+    const entrance = animations().filter((entry) => entry.element === exit.element).at(-1)!;
+    expect(entrance.options.duration).toBe(360);
+  });
+
+  it("swaps pages at once with reduced motion", async () => {
+    prefersReducedMotion(true);
+    installAnimations();
+    const user = userEvent.setup();
+    renderApp();
+    await waitFor(() => expect(heading("המשלוחים שלי")).toBeInTheDocument());
+
+    await user.click(screen.getByRole("link", { name: "לוח בקרה" }));
+
+    expect(heading("לוח בקרה")).toBeInTheDocument();
+    expect(animations()).toHaveLength(0);
   });
 });

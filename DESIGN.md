@@ -399,7 +399,8 @@ Filled in 2026-09-04 when implementation started, all in **TypeScript**:
 | Vite + React Router | Real URLs (`/deliveries/:id`) rather than the mockup's view-switching, because §4.4's dashboard has to deep-link into a specific package. |
 | Vitest (both sides) + supertest + React Testing Library | |
 | Postgres 16 in Docker Compose locally | Backend runs natively for now; containerizing it is a later step. |
-| GSAP 3 + `@gsap/react` (frontend motion) | Added 2026-12-02 for the in-app motion polish. Licensed under GSAP's own "Standard no-charge" license rather than an OSI one — free for commercial use, but worth a line in any third-party review before this ships inside the company network. |
+| Web Animations API for motion, no library | Decided 2026-12-04, replacing GSAP (tried first, then removed: its "Standard no-charge" licence is not an open-source one, and the browser's own `element.animate` covers everything the motion design needs). |
+| Frank Ruhl Libre, self-hosted | The verdict stamp's face only (§4.2), Hebrew subset, SIL OFL; licence beside the file in `frontend/public/fonts/`. |
 | `timestamptz` for datetime columns | A bare `timestamp` stores a wall-clock with no zone attached, so anything reading the DB directly (psql, a BI tool) can't tell it's UTC. Storage stays UTC; conversion to Israel time happens at display, via locale formatting rather than a hardcoded +3 — Israel is UTC+3 in summer but UTC+2 in winter. |
 
 **Code-level documentation** lives in `docs/` — `architecture.md` for module
@@ -1206,29 +1207,34 @@ changelog entries.
   agreement for both panels. The sentence does not print the count — the photos
   are on screen beside the dialog — and addresses one person (שבחרת), matching
   the rest of the app.
-- 2026-12-02: **Subtle motion across the screens people work in.** The ask
-  was a mint.security-style look with GSAP and 3D; the agreed split keeps the
-  3D "wow" for a separate entry page and gives the four working screens motion
-  that confirms what happened and never slows anyone down, since this is a tool
-  used all day. Pages fade and slide 12px in from the inline end on navigation
-  (from the left in RTL) — keyed on the pathname, so filter chips and paging
-  never replay it. Table rows stagger in on a screen's first load only. The
-  dashboard's stat cards count up to their values once. A tamper-check result
-  that replaces the spinner in front of the user is revealed per outcome:
-  INTACT settles with a small overshoot, OPENED gives one short shudder,
-  INCONCLUSIVE dims once, a failed check just fades. A newly saved package
-  settles into the create-delivery list, and an opened evidence panel fades
-  in. The dialog and toast move with GSAP instead of CSS keyframes; the
-  skeleton sweeps with the reading direction and waits 150ms before showing,
-  so fast loads do not flash it; buttons, chips and rows answer a press.
+- 2026-12-04: **Motion across the working screens, as design direction A
+  ("Seal", חותמת).** The ask was a mint.security-style look; the agreed split
+  keeps the 3D "wow" for a separate entry page and gives the four working
+  screens motion that never slows a day's work. A first pass with GSAP —
+  short fades and a 6px stagger — was judged too subtle to notice and generic,
+  so it was replaced before merging with the design study's direction A: one
+  strong gesture at the moment that matters, calm motion everywhere else.
 
-  Two rules hold it together. Everything animated is usable from the first
-  frame — focus lands in the dialog immediately, nothing tweens
-  `pointer-events`, and every tween clears its inline styles when it ends.
-  And `prefers-reduced-motion` shows final states instantly: the counters
-  render their real numbers on the first frame, no badge moves. Timings live
-  in `lib/motion.ts` and as `--motion-*` tokens in `index.css`, tested to
-  agree, so the motion language is one thing — the part meant to be reusable
-  in another app. `ConfirmDialog` and `Toast` now portal to `<body>`: the
-  toast appears on the same frame the page starts sliding, and a transformed
-  ancestor would drag a `position: fixed` element along with it.
+  The moment is the verdict. On the §4.2 page a tamper-check result now
+  arrives as an ink stamp — a double-ruled border and the verdict word in
+  Frank Ruhl Libre, in the verdict's color, set at −4° and printed through an
+  SVG ink texture — that comes down large and faint, hits the paper
+  flattened, and settles, with the row dipping 2px on impact. Verdicts already
+  in when the page loads are stamped but do not move. When a manager
+  overrides a verdict on that page, a rule is drawn through the old stamp
+  (kept as `<del>`) and the new one lands beside it, so the custody trail
+  stays visible while the page is open. Everything else is quieter: rows
+  file in on a screen's first load only, new photos are pinned to the board,
+  pages slide 24px in from the inline end (the left, in RTL) after the old
+  one steps aside in 220ms — inert while it does, so a submit button that
+  re-enabled as the page navigated away cannot file a delivery twice — dialogs rise, toasts print out like a receipt,
+  and buttons press 3px down.
+
+  No animation library: the Web Animations API leaves no inline styles, so
+  the stylesheet is always the resting state, and GSAP's non-open-source
+  licence stays out of a codebase meant to be reusable in the company app.
+  `prefers-reduced-motion` shows every final state instantly — the stamp, the
+  struck-through trail and the new page are simply there. Timings live in
+  `lib/motion.ts`, tested against the design study's numbers and against the
+  CSS tokens. `ConfirmDialog` and `Toast` now portal to `<body>`, because a
+  transformed page wrapper would drag a `position: fixed` element along.

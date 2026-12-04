@@ -8,13 +8,12 @@ import {
   type Package,
 } from "../api/client";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { FadeIn } from "../components/FadeIn";
 import { ManagerReviewPanel } from "../components/ManagerReviewPanel";
 import { ReceivePhotosPanel } from "../components/ReceivePhotosPanel";
 import { RowChevron } from "../components/RowChevron";
 import { VerdictBadge } from "../components/VerdictBadge";
 import { DIRECTION_TEXT, WORKFLOW_TEXT, discardPhotosWarning, formatDate } from "../lib/display";
-import { useStaggerInOnce } from "../lib/useMotion";
+import { useFileInOnce } from "../lib/useMotion";
 
 type Expansion = { label: number; mode: "view" | "upload" } | null;
 
@@ -52,7 +51,7 @@ export function DeliveryPackagesPage() {
   const [pendingView, setPendingView] = useState<number | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
   const rows = useRef<HTMLTableSectionElement>(null);
-  useStaggerInOnce(rows, delivery !== null);
+  useFileInOnce(rows, delivery !== null);
 
   const load = useCallback(async () => {
     if (!id) return null;
@@ -298,53 +297,49 @@ export function DeliveryPackagesPage() {
                         onClick={(event) => event.stopPropagation()}
                       >
                         <td colSpan={5} className="px-6 py-5">
-                          {/* Keyed by mode, so switching a row from its photos to the
-                              upload form fades the new content in as well. */}
-                          <FadeIn key={expanded?.mode}>
-                            {expanded?.mode === "upload" ? (
-                              <ReceivePhotosPanel
-                                packageId={pkg.id}
-                                label={pkg.label}
-                                onPickedCountChange={setPickedCount}
-                                onSubmitted={() => {
-                                  setExpanded(null);
-                                  load().catch(() => setError("טעינת המשלוח נכשלה"));
-                                }}
-                                onCancel={() => setExpanded(null)}
+                          {expanded?.mode === "upload" ? (
+                            <ReceivePhotosPanel
+                              packageId={pkg.id}
+                              label={pkg.label}
+                              onPickedCountChange={setPickedCount}
+                              onSubmitted={() => {
+                                setExpanded(null);
+                                load().catch(() => setError("טעינת המשלוח נכשלה"));
+                              }}
+                              onCancel={() => setExpanded(null)}
+                            />
+                          ) : (
+                            <>
+                              <div className="text-[12px] font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                                תמונות לפני משלוח
+                              </div>
+                              {preShip.length > 0 ? (
+                                <PhotoGrid images={preShip} />
+                              ) : (
+                                <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                                  אין תמונות
+                                </div>
+                              )}
+
+                              <div className="text-[12px] font-semibold mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>
+                                תמונות בקבלה
+                              </div>
+                              {postReceive.length > 0 ? (
+                                <PhotoGrid images={postReceive} />
+                              ) : (
+                                <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                                  טרם הועלו תמונות קבלה
+                                </div>
+                              )}
+
+                              <ManagerReviewPanel
+                                pkg={pkg}
+                                onReviewed={() =>
+                                  load().catch(() => setError("טעינת המשלוח נכשלה"))
+                                }
                               />
-                            ) : (
-                              <>
-                                <div className="text-[12px] font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
-                                  תמונות לפני משלוח
-                                </div>
-                                {preShip.length > 0 ? (
-                                  <PhotoGrid images={preShip} />
-                                ) : (
-                                  <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                                    אין תמונות
-                                  </div>
-                                )}
-
-                                <div className="text-[12px] font-semibold mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>
-                                  תמונות בקבלה
-                                </div>
-                                {postReceive.length > 0 ? (
-                                  <PhotoGrid images={postReceive} />
-                                ) : (
-                                  <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                                    טרם הועלו תמונות קבלה
-                                  </div>
-                                )}
-
-                                <ManagerReviewPanel
-                                  pkg={pkg}
-                                  onReviewed={() =>
-                                    load().catch(() => setError("טעינת המשלוח נכשלה"))
-                                  }
-                                />
-                              </>
-                            )}
-                          </FadeIn>
+                            </>
+                          )}
                         </td>
                       </tr>
                     ),

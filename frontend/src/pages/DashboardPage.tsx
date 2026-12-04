@@ -5,7 +5,7 @@ import { RowChevron } from "../components/RowChevron";
 import { SearchField } from "../components/SearchField";
 import { TableSkeleton } from "../components/TableSkeleton";
 import { DIRECTION_TEXT, PACKAGE_FILTERS, verdictInfo, verdictSourceText } from "../lib/display";
-import { useCountUp, useStaggerInOnce } from "../lib/useMotion";
+import { useFileInOnce } from "../lib/useMotion";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -31,18 +31,6 @@ const CARDS = [
   { key: "checkFailed", label: "שגיאת בדיקה", color: "var(--purple)", filter: "CHECK_FAILED" },
 ] as const satisfies readonly { key: string; label: string; color: string; filter: PackageFilterKey | null }[];
 
-/** A card's number. Counts up the first time the stats arrive, then follows
- *  them; with reduced motion it is the final number from the first frame.
- *  Tabular figures, so the card does not jitter in width while it counts. */
-function StatValue({ value, color }: { value: number | null; color: string }) {
-  const shown = useCountUp(value);
-  return (
-    <span className="text-[22px] font-extrabold mt-1 block" style={{ color, fontVariantNumeric: "tabular-nums" }}>
-      {shown ?? "—"}
-    </span>
-  );
-}
-
 /**
  * The Inventory Manager's dashboard (DESIGN.md §4.4).
  *
@@ -65,7 +53,7 @@ export function DashboardPage() {
   const [result, setResult] = useState<PackagePage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const rows = useRef<HTMLTableSectionElement>(null);
-  useStaggerInOnce(rows, result !== null);
+  useFileInOnce(rows, result !== null);
 
   useEffect(() => {
     if (searchInput === search) return;
@@ -155,7 +143,9 @@ export function DashboardPage() {
               <span className="text-[11.5px]" style={{ color: card.color }}>
                 {card.label}
               </span>
-              <StatValue value={result ? result.stats[card.key] : null} color={card.color} />
+              <span className="text-[22px] font-extrabold mt-1 block" style={{ color: card.color }}>
+                {result ? result.stats[card.key] : "—"}
+              </span>
             </button>
           );
         })}

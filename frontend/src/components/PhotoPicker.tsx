@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { usePinNew } from "../lib/useMotion";
 import { ALLOWED_TYPES, type DraftPhoto } from "../lib/usePhotoDraft";
 
 export function PhotoDropzone({
@@ -44,10 +46,17 @@ export function PhotoDraftThumbs({
   maxWidth?: number;
   onRemove: (id: string) => void;
 }) {
+  // Each photo picked is pinned to the board as it arrives; the ones already
+  // there — a saved package reopened for editing — are simply there.
+  const grid = useRef<HTMLDivElement>(null);
+  usePinNew(
+    grid,
+    photos.map((photo) => photo.id)
+  );
   return (
-    <div className="grid gap-2.5 mt-3.5" style={{ gridTemplateColumns: "repeat(6,1fr)", maxWidth }}>
+    <div ref={grid} className="grid gap-2.5 mt-3.5" style={{ gridTemplateColumns: "repeat(6,1fr)", maxWidth }}>
       {photos.map((photo, index) => (
-        <div key={photo.id} className="thumb">
+        <div key={photo.id} className="thumb" data-pin={photo.id}>
           {/* Named rather than decorative: these are the photos being submitted
               as evidence, and the saved ones on the delivery page are named the
               same way. */}

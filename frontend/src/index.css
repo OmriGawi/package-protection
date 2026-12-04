@@ -160,13 +160,29 @@
   --amber-soft: #d8940038;
 }
 
-/* The CSS half of the motion language — hover, press, the skeleton. The GSAP
-   half lives in src/lib/motion.ts, and motion.test.ts holds the two durations
-   here to its numbers. Not themed: light and dark move identically. */
+/* The CSS half of the motion language (design direction A, "Seal") — hover,
+   press, the skeleton. The rest lives in src/lib/motion.ts, and
+   motion.test.ts holds these to its numbers. Not themed: light and dark move
+   identically. */
 :root {
-  --motion-fast: 120ms;
-  --motion-base: 200ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-press: 120ms;
+  --motion-hover: 200ms;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  /* How far a button sinks under the pointer. */
+  --press-depth: 3px;
+}
+
+/* The verdict stamp's face, and only the stamp's: Frank Ruhl Libre, SIL Open
+   Font License (public/fonts/FrankRuhlLibre-OFL.txt). Self-hosted, Hebrew
+   subset only — every stamp word is Hebrew — so it costs 19KB, and only on a
+   page that shows a stamp. */
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/FrankRuhlLibre-hebrew.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
 }
 
 body {
@@ -187,7 +203,7 @@ table {
   border-collapse: collapse;
 }
 .row-hover {
-  transition: background var(--motion-fast);
+  transition: background var(--motion-press);
 }
 .row-hover:hover {
   background: var(--tint-hover);
@@ -211,7 +227,7 @@ table {
   font-family: inherit;
   font-weight: 600;
   font-size: 14px;
-  transition: opacity var(--motion-base), transform var(--motion-fast) var(--ease-out);
+  transition: opacity var(--motion-hover), transform var(--motion-press) var(--ease-out-quart);
 }
 .btn-primary:hover {
   opacity: 0.85;
@@ -326,8 +342,8 @@ table {
   font-weight: 600;
   font-size: 13.5px;
   cursor: pointer;
-  transition: background var(--motion-base), opacity var(--motion-base),
-    transform var(--motion-fast) var(--ease-out);
+  transition: background var(--motion-hover), opacity var(--motion-hover),
+    transform var(--motion-press) var(--ease-out-quart);
 }
 .btn-secondary {
   border: 1px solid var(--border-field);
@@ -376,16 +392,16 @@ table {
   text-align: right;
   font-family: inherit;
   cursor: pointer;
-  transition: transform var(--motion-base) var(--ease-out), box-shadow var(--motion-base),
-    border-color var(--motion-base);
+  transition: transform var(--motion-hover) var(--ease-out-quart), box-shadow var(--motion-hover),
+    border-color var(--motion-hover);
 }
 .stat-card:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-raised);
 }
 .stat-card:active {
-  transform: translateY(0) scale(0.99);
-  transition-duration: var(--motion-fast);
+  transform: translateY(var(--press-depth));
+  transition-duration: var(--motion-press);
 }
 /* Selected reads as a ring rather than a fill: the number and its color are
    the content, and a filled card would bury both. */
@@ -409,8 +425,8 @@ table {
   cursor: pointer;
   background: var(--tint);
   color: var(--text-secondary);
-  transition: background var(--motion-base), color var(--motion-base),
-    transform var(--motion-fast) var(--ease-out);
+  transition: background var(--motion-hover), color var(--motion-hover),
+    transform var(--motion-press) var(--ease-out-quart);
 }
 .chip:hover {
   background: var(--tint-strong);
@@ -441,15 +457,15 @@ table {
   text-decoration: underline;
 }
 
-/* Press feedback: every button sinks a little under the pointer, so a click
-   registers before whatever it starts has finished. Short and small enough to
-   be felt rather than watched, and it never delays the click itself.
+/* Press feedback: every button sinks 3px under the pointer, like a key, so a
+   click registers before whatever it starts has finished. It never delays the
+   click itself.
 
    `.press` is for the outlined buttons styled inline (the pager, סקירה,
    ניסיון חוזר…). Their hover is an inset tint rather than a background,
    because an inline background outranks a stylesheet one. */
 .press {
-  transition: box-shadow var(--motion-base), transform var(--motion-fast) var(--ease-out);
+  transition: box-shadow var(--motion-hover), transform var(--motion-press) var(--ease-out-quart);
 }
 .press:hover:not(:disabled) {
   box-shadow: inset 0 0 0 999px var(--tint);
@@ -459,7 +475,51 @@ table {
 .btn-danger:active,
 .chip:active,
 .press:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translateY(var(--press-depth));
+}
+
+/* A verdict, stamped (DESIGN.md §4.2): a double-ruled border and a heavy
+   serif word in the verdict's own color, set at a slight angle and printed
+   through the ink texture StampInk defines. Sized to sit in a 40px row
+   without growing it. The -4° here is the angle the landing animation in
+   src/lib/motion.ts settles on. */
+.stamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--surface), inset 0 0 0 2.5px currentColor;
+  font: 900 16px/1 "Frank Ruhl Libre", "Heebo", serif;
+  white-space: nowrap;
+  text-decoration: none;
+  transform: rotate(-4deg);
+  filter: url(#stamp-ink);
+}
+/* An overridden verdict and the one that replaced it, side by side. */
+.stamp-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.stamp.is-void {
+  opacity: 0.55;
+}
+/* The rule a manager's override draws through the old stamp. Grows from the
+   inline start, where reading starts. */
+.stamp-strike {
+  position: absolute;
+  inset-inline: -4px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+  transform-origin: right center;
+}
+[dir="ltr"] .stamp-strike {
+  transform-origin: left center;
 }
 
 .field {
@@ -590,7 +650,7 @@ table {
     0 0 / 300% 100%;
   /* Held back a moment before it shows at all: most first pages arrive inside
      that window, and a skeleton that flashes for 80ms reads as a glitch. */
-  animation: skeleton-in var(--motion-base) var(--ease-out) 150ms both,
+  animation: skeleton-in var(--motion-hover) var(--ease-out-quart) 150ms both,
     skeleton-sweep 1.4s ease-in-out infinite;
 }
 @keyframes skeleton-in {
@@ -639,8 +699,9 @@ table {
 /* Motion is decoration here — the toast text and the row itself carry the
    information, so both are safe to show statically. */
 @media (prefers-reduced-motion: reduce) {
-  /* The dialog, the toast, the rows and the counters are GSAP's, and
-     src/lib/motion.ts reads this same query before moving any of them. */
+  /* The stamp, the rows, the page, the dialog and the toast are animated
+     from src/lib/motion.ts, which reads this same query before moving any of
+     them. */
   .row-flash,
   .skeleton {
     animation: none;

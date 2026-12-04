@@ -7,7 +7,7 @@ import { SearchField } from "../components/SearchField";
 import { TableSkeleton } from "../components/TableSkeleton";
 import { Toast } from "../components/Toast";
 import { DELIVERY_STATUS_INFO, STATUS_FILTERS, formatDate } from "../lib/display";
-import { useStaggerInOnce } from "../lib/useMotion";
+import { useFileInOnce } from "../lib/useMotion";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -40,7 +40,7 @@ export function DeliveriesPage() {
   const [result, setResult] = useState<DeliveryPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const rows = useRef<HTMLTableSectionElement>(null);
-  useStaggerInOnce(rows, result !== null);
+  useFileInOnce(rows, result !== null);
 
   // Read once into state, then wiped from history: a refresh or a Back onto
   // this entry must not re-announce a delivery created minutes ago.

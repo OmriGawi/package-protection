@@ -1,8 +1,6 @@
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { DURATION, EASE, motionAllowed } from "../lib/motion";
+import { dialogIn } from "../lib/motion";
 
 /**
  * A modal confirmation, in place of `window.confirm`.
@@ -16,7 +14,7 @@ import { DURATION, EASE, motionAllowed } from "../lib/motion";
  * That is why the cancelling button holds focus rather than the destructive
  * one — a stray Enter should not cost real work.
  *
- * Portalled to <body>: the page wrapper slides on arrival (`usePageEnter`),
+ * Portalled to <body>: the page wrapper slides between pages (`usePageTransition`),
  * and a transformed ancestor would pin a `position: fixed` backdrop to itself
  * instead of to the viewport.
  */
@@ -42,19 +40,9 @@ export function ConfirmDialog({
   // In, never out: closing is the user's answer, and the page behind it should
   // be back the instant they give it. Focus moves to the cancel button on the
   // first frame regardless — the motion is only what the eye sees.
-  useGSAP(() => {
-    if (!motionAllowed()) return;
-    gsap.fromTo(
-      backdrop.current,
-      { opacity: 0 },
-      { opacity: 1, duration: DURATION.base, ease: EASE.out, clearProps: "opacity" }
-    );
-    gsap.fromTo(
-      panel.current,
-      { opacity: 0, y: 8, scale: 0.97 },
-      { opacity: 1, y: 0, scale: 1, duration: DURATION.base, ease: EASE.out, clearProps: "opacity,transform" }
-    );
-  });
+  useLayoutEffect(() => {
+    if (backdrop.current && panel.current) dialogIn(backdrop.current, panel.current);
+  }, []);
 
   useEffect(() => {
     // Where focus was, so it can go back there when the dialog closes: the row
