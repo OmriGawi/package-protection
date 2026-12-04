@@ -50,3 +50,26 @@ export function hasWebGL(): boolean {
     return false;
   }
 }
+
+/**
+ * How far the story list has been read, 0 → 1: 0 while its top edge is still
+ * below the reading line, 1 once its bottom edge has passed above it. The
+ * reading line is where the reader's eye is — the middle of whatever part of
+ * the screen the copy is visible in — so a step counts as read while it
+ * crosses it. All three arguments are viewport pixels.
+ */
+export function storyProgress(listTop: number, listHeight: number, readingLine: number): number {
+  if (listHeight <= 0) return 0;
+  const read = (readingLine - listTop) / listHeight;
+  return Math.min(1, Math.max(0, read));
+}
+
+/**
+ * The reading line for a page whose stage may sit on top of the copy: on a
+ * phone the stage is a band pinned across the top, so the copy is read in the
+ * space below it, not at the middle of the screen.
+ */
+export function readingLine(viewportHeight: number, stageBottom: number): number {
+  const covered = Math.min(Math.max(stageBottom, 0), viewportHeight * 0.6);
+  return (covered + viewportHeight) / 2;
+}

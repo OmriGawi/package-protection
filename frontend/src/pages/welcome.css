@@ -1,0 +1,489 @@
+/* The entry page (`/welcome`, DESIGN.md §4.5). Imported by WelcomePage, so it
+   ships in that page's lazy chunk: the work screens load none of it, and none
+   of it can leak onto them — every rule is scoped under .welcome.
+
+   Colors are the app's tokens from index.css (plus the package's physical
+   ones defined there); the only tokens declared here are the page's two
+   typefaces and its closing band, which exist nowhere else. */
+
+/* Self-hosted, SIL Open Font License (public/fonts/README.md). Split by
+   unicode-range, so a Hebrew page fetches the small Hebrew files and the Latin
+   ones only for the Latin it actually shows. */
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/FrankRuhlLibre-300-900-hebrew.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/FrankRuhlLibre-300-900-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansHebrew-400-hebrew.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Hebrew";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansHebrew-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Hebrew";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansHebrew-500-hebrew.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Hebrew";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansHebrew-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Hebrew";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansHebrew-600-hebrew.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Hebrew";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/IBMPlexSansHebrew-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* On :root rather than .welcome so the 3D scene can read them for the text it
+   paints onto the label, the tape and the stamps (lib/themeTokens.ts). */
+:root {
+  --font-display: "Frank Ruhl Libre", "Heebo", serif;
+  --font-text: "IBM Plex Sans Hebrew", "Heebo", sans-serif;
+  /* The closing band: the brand's own navy in light mode. In dark mode a
+     full-width band of light blue would be the brightest thing on the page,
+     so it becomes a raised surface instead. */
+  --band: var(--brand);
+  --on-band: var(--on-brand);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --band: var(--surface);
+    --on-band: var(--text);
+  }
+}
+:root[data-theme="dark"] {
+  --band: var(--surface);
+  --on-band: var(--text);
+}
+
+.welcome {
+  --container: 1240px;
+  --gutter: clamp(16px, 5vw, 72px);
+  --header: 72px;
+  /* One easing for every reveal and every settle: outQuart. */
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  /* The canvas bleeds toward the page edge on purpose. `clip` rather than
+     `hidden`, because `hidden` would break the sticky stage. */
+  overflow-x: clip;
+}
+
+.welcome h1,
+.welcome h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--wordmark);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.welcome-container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.welcome-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-header);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.welcome-bar-inner {
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--wordmark);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.welcome-nav {
+  display: flex;
+  gap: 28px;
+}
+.welcome-nav a {
+  font-size: 15px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.welcome-nav a:hover {
+  color: var(--text);
+}
+.welcome-bar-end {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* One primary button style on the page, and one quiet link style. */
+.welcome-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.15s, transform 0.12s var(--ease-out);
+}
+.welcome-button:hover {
+  opacity: 0.88;
+}
+.welcome-button:active {
+  transform: translateY(1px);
+}
+.welcome-button.is-small {
+  padding: 10px 18px;
+  font-size: 15px;
+}
+.welcome-link {
+  color: var(--brand);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+  transition: text-underline-offset 0.15s;
+}
+.welcome-link:hover {
+  text-underline-offset: 3px;
+}
+
+/* ── The story: hero, then five steps, beside one sticky stage ─────────── */
+.welcome-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: clamp(32px, 5vw, 80px);
+}
+.welcome-copy {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.welcome-stage {
+  position: sticky;
+  top: var(--header);
+  grid-column: 2;
+  grid-row: 1;
+  height: calc(100svh - var(--header));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+/* Wider than its column toward the page edge, so the photo prints that fan
+   out above the box are never cut at the column line. */
+.welcome-canvas {
+  position: absolute;
+  inset: 0 -4% 0 -16%;
+  /* The scene follows the pointer through window events; the canvas never
+     needs a click, and must not take one where it overlaps the gutter. */
+  pointer-events: none;
+}
+.welcome-still {
+  position: relative;
+  width: min(100%, 480px);
+  height: auto;
+}
+
+.welcome-hero {
+  min-height: calc(100svh - var(--header));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: 64px;
+}
+.welcome-title {
+  font-size: clamp(52px, 6.6vw, 104px);
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+}
+.welcome-title > span {
+  display: block;
+}
+.welcome-lead {
+  margin: 32px 0 0;
+  max-width: 24em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: 44px;
+}
+
+.welcome-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Equal heights are load-bearing: lib/motion.ts maps scroll progress across
+   the list linearly onto the scene's five stages. */
+.welcome-step {
+  min-height: 86svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  opacity: 0.35;
+  transition: opacity 0.5s var(--ease-out);
+}
+.welcome-step.is-active {
+  opacity: 1;
+}
+.welcome-step-number {
+  display: block;
+  width: 100%;
+  max-width: 26em;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-field);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.welcome-step-title {
+  font-size: clamp(34px, 3.6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+.welcome-step-body {
+  margin: 0;
+  max-width: 26em;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.welcome-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* The app's own status chips, as the work screens draw them. */
+.welcome-badge {
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ── Roles: the one band of solid color on the page ────────────────────── */
+.welcome-roles {
+  background: var(--band);
+  color: var(--on-band);
+  padding-block: clamp(88px, 11vw, 144px);
+}
+.welcome-roles h2 {
+  color: var(--on-band);
+  font-size: clamp(38px, 4.4vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+.welcome-roles-lead {
+  margin: 20px 0 0;
+  max-width: 28em;
+  font-size: 18px;
+  opacity: 0.78;
+}
+.welcome-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin-top: 56px;
+}
+.welcome-role {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(28px, 3vw, 40px);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--on-band) 24%, transparent);
+  color: var(--on-band);
+  text-decoration: none;
+  transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
+}
+.welcome-role:hover {
+  background: color-mix(in srgb, var(--on-band) 7%, transparent);
+  border-color: color-mix(in srgb, var(--on-band) 55%, transparent);
+}
+.welcome-role-who {
+  font-size: 15px;
+  opacity: 0.72;
+}
+.welcome-role-name {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 2.8vw, 40px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+.welcome-role-body {
+  max-width: 26em;
+  font-size: 17px;
+  opacity: 0.82;
+}
+
+.welcome-footer {
+  padding-block: 32px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.welcome-footer .welcome-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────
+   Visible by default. lib/reveal.ts marks targets "false" only once it knows
+   it will animate them, so a page whose script never runs still shows
+   everything. */
+.welcome [data-revealed="false"] {
+  opacity: 0;
+}
+
+/* Still mode (reduced motion): the same page with nothing to wait for. The
+   steps drop the tall panels that only exist to give the scene room. */
+.welcome.is-still .welcome-step {
+  min-height: 0;
+  padding-block: 56px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-step,
+  .welcome-button,
+  .welcome-role,
+  .welcome-link {
+    transition: none;
+  }
+  .welcome-button:active {
+    transform: none;
+  }
+}
+
+/* ── Phone and narrow tablet ─────────────────────────────────────────────
+   One column; the box becomes a band across the top that the copy scrolls
+   up beneath. */
+@media (max-width: 860px) {
+  .welcome {
+    --header: 64px;
+  }
+  .welcome-nav {
+    display: none;
+  }
+  .welcome-bar-inner {
+    gap: 12px;
+  }
+  .welcome-brand {
+    font-size: 15px;
+  }
+  .welcome-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-stage {
+    grid-column: 1;
+    grid-row: 1;
+    height: 42svh;
+    z-index: 2;
+    background: var(--bg);
+    /* A soft lower edge, so copy sliding under the band does not read as
+       being guillotined. Only the mask's alpha counts. */
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+  .welcome-canvas {
+    inset: 0;
+  }
+  .welcome-copy {
+    grid-row: 2;
+  }
+  .welcome-hero {
+    min-height: 0;
+    padding-block: 8px 72px;
+  }
+  .welcome-step {
+    min-height: 64svh;
+  }
+  .welcome-role-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome.is-still .welcome-stage {
+    position: relative;
+    top: 0;
+  }
+}

@@ -6,8 +6,9 @@ import { DeliveriesPage } from "./pages/DeliveriesPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DeliveryPackagesPage } from "./pages/DeliveryPackagesPage";
 
-/** The entry page carries GSAP (and, one import further, three.js). Loading it
- *  lazily is what keeps the work screens' bundle the size it was. */
+/** The entry page carries its own stylesheet and fonts (and, one import
+ *  further, three.js). Loading it lazily is what keeps the work screens'
+ *  bundle the size it was. */
 const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 
 export default function App() {

@@ -1,30 +1,53 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { useThemeTokens } from "../../lib/themeTokens";
 
 /**
- * The entry page's 3D package (DESIGN.md §4.5). Loaded on its own, behind a
- * dynamic import, so three.js is paid for by `/welcome` and by nothing else.
+ * The entry page's 3D package (DESIGN.md §4.5): a kraft carton sealed with the
+ * brand's blue tamper tape, a shipping label on its face, and an ink stamp for
+ * the verdict. Loaded on its own, behind a dynamic import, so three.js is paid
+ * for by `/welcome` and by nothing else.
  *
- * The scene is a puppet: `stage` is written by the page's scroll trigger and
- * read here every frame, so scrolling never re-renders React. Its value runs
- * 0 → 5 through the story — 0 is the hero, and each whole step is one panel:
+ * The scene is a puppet: `stage` is written by the page's scroll listener and
+ * read here every frame, so scrolling never re-renders React. It runs 0 → 5
+ * through the story; 0 is the hero, and each whole step is one panel:
  *
- *   0–1  photo cards fly in and land on the faces while a scan sweeps the box
- *   1–2  shipped: the box turns and lifts, cards and all
- *   2–3  received: a second scan
- *   3–4  verdict: the ring goes green, then red with the flaps open, then amber
- *   4–5  manager review: flaps shut, the ring settles on the brand color
+ *   hero  the box at rest, turning a little; the "תקינה" stamp lands on load
+ *   0–1   four photo prints appear above it, each with a camera flash
+ *   1–2   shipped: the prints drop away, the box lifts and makes a full turn
+ *   2–3   received: four new prints, four more flashes
+ *   3–4   verdict: three stamps in turn; the flaps tear open for "נפתחה" and
+ *         sit ajar for "דורש בדיקה"
+ *   4–5   manager review: flaps shut, a blue "נבדק ידנית" stamp
  */
 
-const TOKENS = ["surface", "thumb-bg", "brand", "blue", "green", "red", "amber", "text"] as const;
+const TOKENS = [
+  "kraft",
+  "kraft-shade",
+  "kraft-deep",
+  "tape",
+  "label-paper",
+  "label-ink",
+  "ink-green",
+  "ink-red",
+  "ink-amber",
+  "ink-blue",
+  "font-display",
+  "font-text",
+] as const;
 type Palette = Record<(typeof TOKENS)[number], string>;
 
 const W = 1.8;
-const H = 1.3;
+const H = 1.2;
 const D = 1.3;
-const BAR = 0.04;
+/** The tape's width across the seam. */
+const TAPE = 0.24;
+const FLAP = 0.016;
+
+type StampKind = "intact" | "opened" | "inconclusive" | "manual";
 
 export interface HeroSceneProps {
   /** 0–5, the story position. A ref, not a prop value: it changes every scroll frame. */
@@ -35,6 +58,7 @@ export default function HeroScene({ stage }: HeroSceneProps) {
   const host = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
   const palette = useThemeTokens(TOKENS);
+  const fontsReady = useFontsReady(palette);
 
   // A canvas scrolled out of view still renders sixty frames a second unless
   // told otherwise. "never" stops the loop outright; it resumes on return.
@@ -53,39 +77,97 @@ export default function HeroScene({ stage }: HeroSceneProps) {
         // Past 1.5 the extra pixels are invisible on a moving object and cost
         // the most on exactly the high-density laptops and phones that have them.
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0.9, 6.4], fov: 34 }}
+        camera={{ position: [0, 1.7, 8], fov: 30 }}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
-        // No filmic tone mapping: it greys every color on the way out, and the
-        // point of reading the palette from the tokens is to land on them.
-        flat
+        onCreated={({ gl }) => {
+          // Neutral rather than filmic: it keeps kraft brown and tape blue
+          // close to their tokens instead of pushing them toward orange and teal.
+          gl.toneMapping = THREE.NeutralToneMapping;
+          gl.toneMappingExposure = 1.05;
+        }}
       >
-        <ambientLight intensity={2.2} />
-        <directionalLight position={[3, 5, 4]} intensity={2.4} />
-        <directionalLight position={[-4, 1, -3]} intensity={1.2} color={palette.blue} />
-        <FitCamera />
-        <PackageRig stage={stage} palette={palette} />
+        <Studio />
+        <CameraRig stage={stage} />
+        <PackageRig stage={stage} palette={palette} fontsReady={fontsReady} />
       </Canvas>
     </div>
   );
 }
 
-/** How much of the scene has to stay in frame side to side: the box plus the
- *  cards' orbit. A tall, narrow canvas (a phone, a half-width column) would
- *  otherwise crop the orbit, so the camera backs off until it fits. */
-const FRAME_WIDTH = 5;
-
-function FitCamera() {
-  // The store's getter rather than the camera itself: the camera is three's
-  // object to mutate, and reading it at effect time keeps React out of that.
-  const get = useThree((state) => state.get);
-  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
+/** The text on the label, tape and stamps is painted onto canvases, which use
+ *  whatever font is loaded at that moment. Waiting for the page's own faces
+ *  means the label is set in the same type as the headline beside it. */
+function useFontsReady(palette: Palette): boolean {
+  const [ready, setReady] = useState(false);
+  const display = palette["font-display"];
+  const text = palette["font-text"];
   useEffect(() => {
-    const camera = get().camera as THREE.PerspectiveCamera;
-    const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-    const distance = FRAME_WIDTH / (2 * Math.tan(halfFov) * aspect);
-    camera.position.z = Math.min(14, Math.max(7.2, distance));
-    camera.lookAt(0, 0, 0);
-  }, [get, aspect]);
+    let live = true;
+    const fonts = document.fonts;
+    const loads = fonts
+      ? [fonts.load(`500 40px ${display}`, "א"), fonts.load(`900 40px ${display}`, "א"), fonts.load(`600 40px ${text}`, "א")]
+      : [];
+    Promise.all(loads)
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) setReady(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [display, text]);
+  return ready;
+}
+
+/** Soft studio reflections from three's built-in room, so the tape's gloss
+ *  and the label's paper catch light the way objects on a desk do. */
+function Studio() {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    const { gl, scene } = get();
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const target = pmrem.fromScene(room, 0.04);
+    scene.environment = target.texture;
+    scene.environmentIntensity = 0.4;
+    return () => {
+      scene.environment = null;
+      target.dispose();
+      room.dispose();
+      pmrem.dispose();
+    };
+  }, [get]);
+  return null;
+}
+
+/** How much of the scene has to stay in frame side to side once the prints
+ *  are out: the box plus the row above it. A tall, narrow canvas (a phone, a
+ *  half-width column) would otherwise crop the row, so the camera backs off
+ *  until it fits. */
+const FRAME_WIDTH = 4.1;
+
+/**
+ * Frames the scene. In the hero the box is alone, so the camera comes in close
+ * and centres it; as the first prints appear it eases back to make room for
+ * the row above. One continuous move rather than a cut, driven by the same
+ * stage as everything else.
+ */
+function CameraRig({ stage }: { stage: RefObject<number> }) {
+  const aspect = useThree((state) => state.size.width / Math.max(1, state.size.height));
+  const fit = useMemo(() => {
+    const halfFov = THREE.MathUtils.degToRad(30 / 2);
+    return Math.min(15, Math.max(7.2, FRAME_WIDTH / (2 * Math.tan(halfFov) * aspect)));
+  }, [aspect]);
+  const pulled = useRef(0);
+
+  useFrame((state, delta) => {
+    const target = clamp01(((stage.current ?? 0) - 0.02) / 0.12);
+    pulled.current += (target - pulled.current) * (1 - Math.exp(-delta * 3));
+    const away = inOutCubic(pulled.current);
+    const distance = fit * THREE.MathUtils.lerp(0.74, 1, away);
+    state.camera.position.set(0, distance * 0.2, distance);
+    state.camera.lookAt(0, THREE.MathUtils.lerp(-0.02, 0.34, away), 0);
+  });
   return null;
 }
 
@@ -105,238 +187,267 @@ function usePointer() {
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const outQuart = (t: number) => 1 - (1 - t) ** 4;
+const outBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
+const inOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 /** 0 → 1 → 0 across a unit interval, for something that comes and goes. */
 const bump = (t: number) => Math.sin(Math.PI * clamp01(t));
 
-/** Where each photo card lands, one per side face. The front and back cards sit
- *  off-centre so the logo mark's cross on those faces stays visible. */
-const LANDINGS: { position: [number, number, number]; rotation: [number, number, number] }[] = [
-  { position: [0.46, -0.24, D / 2 + 0.012], rotation: [0, 0, -0.05] },
-  { position: [W / 2 + 0.012, -0.05, 0], rotation: [0, Math.PI / 2, 0.04] },
-  { position: [-0.46, -0.24, -D / 2 - 0.012], rotation: [0, Math.PI, 0.05] },
-  { position: [-W / 2 - 0.012, -0.05, 0], rotation: [0, -Math.PI / 2, -0.04] },
-];
+/**
+ * A rubber stamp landing, t 0 → 1: it hangs large, faint and rotated, drops on
+ * an accelerating curve until it meets the paper at 72%, slightly squashed,
+ * then settles. Taken from the design study's measured stamp (260ms total).
+ */
+function stampPose(t: number) {
+  if (t <= 0) return { scale: 1.42, rotation: -0.24, opacity: 0 };
+  if (t < 0.72) {
+    const u = t / 0.72;
+    const fall = u * u * u;
+    return {
+      scale: THREE.MathUtils.lerp(1.42, 0.97, fall),
+      rotation: THREE.MathUtils.lerp(-0.24, -0.12, fall),
+      opacity: Math.min(1, u * 1.6),
+    };
+  }
+  const settle = outQuart((t - 0.72) / 0.28);
+  return { scale: THREE.MathUtils.lerp(0.97, 1, settle), rotation: -0.12, opacity: 1 };
+}
 
-/** Where the cards float before they land: a loose ring around the box. */
-const ORBIT = LANDINGS.map((_, index) => {
-  const angle = (index / LANDINGS.length) * Math.PI * 2 + Math.PI / 4;
-  return {
-    position: [Math.cos(angle) * 1.95, 0.35 + Math.sin(index * 2.1) * 0.4, Math.sin(angle) * 1.95] as const,
-    rotation: [0.15, Math.PI / 2 - angle, (index % 2 ? 1 : -1) * 0.18] as const,
-  };
-});
+/** When each of the four prints of a set appears, in stage units from the
+ *  start of its step. The flash fires as it does. */
+const PRINT_TIMES = [0.14, 0.3, 0.46, 0.62];
 
-function PackageRig({ stage, palette }: { stage: RefObject<number>; palette: Palette }) {
+/** The row of prints above the box, ordered as Hebrew reads: side A on the right. */
+const PRINT_SLOTS = [1.17, 0.39, -0.39, -1.17].map((x, index) => ({
+  x,
+  y: 1.48 + (index % 2 ? 0.05 : 0),
+  tilt: [-0.07, 0.04, -0.03, 0.06][index],
+}));
+
+function PackageRig({
+  stage,
+  palette,
+  fontsReady,
+}: {
+  stage: RefObject<number>;
+  palette: Palette;
+  fontsReady: boolean;
+}) {
   const pointer = usePointer();
   const tilt = useRef<THREE.Group>(null);
-  const spin = useRef<THREE.Group>(null);
+  const turn = useRef<THREE.Group>(null);
   const flapFront = useRef<THREE.Group>(null);
   const flapBack = useRef<THREE.Group>(null);
-  const scan = useRef<THREE.Group>(null);
-  const ring = useRef<THREE.Mesh>(null);
-  const cards = useRef<(THREE.Group | null)[]>([]);
+  const stamp = useRef<THREE.Mesh>(null);
+  const shadow = useRef<THREE.Mesh>(null);
+  const flash = useRef<THREE.AmbientLight>(null);
+  const prints = useRef<(THREE.Group | null)[]>([]);
   const shown = useRef(0);
 
-  // The box is the logo mark's: a card-colored body washed with the brand
-  // blue, which reads as a pale carton in light mode and as a lit shape rather
-  // than a hole in the page in dark mode.
-  const box = useMemo(() => new THREE.Color(palette.surface).lerp(new THREE.Color(palette.blue), 0.16), [palette]);
-  const inside = useMemo(() => box.clone().multiplyScalar(0.35), [box]);
-  const colors = useMemo(
+  const kraft = useMemo(() => kraftTexture(palette), [palette]);
+  const tape = useMemo(() => tapeTexture(palette, fontsReady), [palette, fontsReady]);
+  const label = useMemo(() => labelTexture(palette, fontsReady), [palette, fontsReady]);
+  const stamps = useMemo(
     () => ({
-      green: new THREE.Color(palette.green),
-      red: new THREE.Color(palette.red),
-      amber: new THREE.Color(palette.amber),
-      brand: new THREE.Color(palette.brand),
-      blue: new THREE.Color(palette.blue),
+      intact: stampTexture("תקינה", "נבדק בהשוואת תמונות", palette["ink-green"], palette, fontsReady),
+      opened: stampTexture("נפתחה", "נבדק בהשוואת תמונות", palette["ink-red"], palette, fontsReady),
+      inconclusive: stampTexture("דורש בדיקה", "נבדק בהשוואת תמונות", palette["ink-amber"], palette, fontsReady),
+      manual: stampTexture("נבדק ידנית", "אחרי בדיקה פיזית", palette["ink-blue"], palette, fontsReady),
     }),
-    [palette]
+    [palette, fontsReady]
   );
-  const ringColor = useMemo(() => new THREE.Color(), []);
-  const floor = useMemo(() => floorTexture(palette.text), [palette.text]);
-  const photo = useMemo(() => photoTexture(palette), [palette]);
+  const photos = useMemo(() => [0, 1, 2, 3].map((side) => photoTexture(palette, side)), [palette]);
+  const floor = useMemo(() => shadowTexture(), []);
+  const inside = useMemo(() => new THREE.Color(palette["kraft-deep"]).multiplyScalar(0.42), [palette]);
+  const body = useMemo(() => new RoundedBoxGeometry(W, H, D, 4, 0.03), []);
+
+  useEffect(() => () => kraft.dispose(), [kraft]);
+  useEffect(() => () => tape.dispose(), [tape]);
+  useEffect(() => () => label.dispose(), [label]);
+  useEffect(() => () => Object.values(stamps).forEach((texture) => texture.dispose()), [stamps]);
+  useEffect(() => () => photos.forEach((texture) => texture.dispose()), [photos]);
   useEffect(() => () => floor.dispose(), [floor]);
-  useEffect(() => () => photo.dispose(), [photo]);
+  useEffect(() => () => body.dispose(), [body]);
 
   useFrame((state, delta) => {
     // Eased toward the scroll position rather than snapped to it, so a flick
     // of the wheel reads as motion instead of a jump cut.
     const target = stage.current ?? 0;
-    shown.current += (target - shown.current) * (1 - Math.exp(-delta * 5));
+    shown.current += (target - shown.current) * (1 - Math.exp(-delta * 4));
     const s = shown.current;
     const time = state.clock.elapsedTime;
 
+    // The pointer leans the whole set a little, never enough to lose the label.
     if (tilt.current) {
-      tilt.current.rotation.x += (pointer.current.y * 0.18 - tilt.current.rotation.x) * 0.06;
-      tilt.current.rotation.z += (pointer.current.x * -0.08 - tilt.current.rotation.z) * 0.06;
+      tilt.current.rotation.y += (pointer.current.x * 0.22 - tilt.current.rotation.y) * 0.05;
+      tilt.current.rotation.x += (pointer.current.y * 0.07 - tilt.current.rotation.x) * 0.05;
     }
+
+    // Arrival on load: the box rises into place over 1.2s.
+    const arrive = outQuart(clamp01(time / 1.2));
+
+    // The hero's stamp lands at 1.15s, on its own clock; the box takes the
+    // impact with a small dip.
+    const heroStamp = clamp01((time - 1.15) / 0.26);
+    const thud = bump((time - 1.34) / 0.18) * 0.022;
 
     const ship = clamp01(s - 1);
-    if (spin.current) {
-      spin.current.rotation.y += delta * 0.32 + pointer.current.x * delta * 0.25;
-      spin.current.position.y = Math.sin(time * 1.1) * 0.05 + bump(ship) * 0.35;
-      spin.current.rotation.z = bump(ship) * 0.08;
+    if (turn.current) {
+      const idle = -0.52 + Math.sin(time * 0.3) * 0.14;
+      turn.current.rotation.y = idle + inOutCubic(ship) * Math.PI * 2;
+      turn.current.rotation.z = bump(ship) * 0.05;
+      turn.current.position.y = (1 - arrive) * -0.6 + bump(ship) * 0.32 - thud;
+    }
+    if (shadow.current) {
+      const lift = bump(ship);
+      shadow.current.scale.setScalar(1 - lift * 0.25);
+      (shadow.current.material as THREE.MeshBasicMaterial).opacity = arrive * (1 - lift * 0.5);
     }
 
-    // Cards: orbit → landed over the first step, gently bobbing while loose.
-    const land = easeOut(clamp01(s / 0.85));
-    cards.current.forEach((card, index) => {
-      if (!card) return;
-      const from = ORBIT[index];
-      const to = LANDINGS[index];
-      const bob = (1 - land) * Math.sin(time * 1.3 + index * 1.7) * 0.08;
-      card.position.set(
-        THREE.MathUtils.lerp(from.position[0], to.position[0], land),
-        THREE.MathUtils.lerp(from.position[1], to.position[1], land) + bob,
-        THREE.MathUtils.lerp(from.position[2], to.position[2], land)
-      );
-      card.rotation.set(
-        THREE.MathUtils.lerp(from.rotation[0], to.rotation[0], land),
-        THREE.MathUtils.lerp(from.rotation[1], to.rotation[1], land),
-        THREE.MathUtils.lerp(from.rotation[2], to.rotation[2], land)
-      );
-      card.scale.setScalar(THREE.MathUtils.lerp(0.82, 1, land));
+    // Prints and flashes: one set before shipping, one after arrival.
+    let flashAmount = 0;
+    prints.current.forEach((print, index) => {
+      if (!print) return;
+      const out = PRINT_TIMES[index];
+      const local = s < 1.8 ? s - out : s - 2 - out;
+      const leave = s < 1.8 ? clamp01((s - 1.2) / 0.3) : clamp01((s - 3.2) / 0.3);
+      const appear = clamp01(local / 0.1);
+      flashAmount = Math.max(flashAmount, bump(local / 0.08));
+      const slot = PRINT_SLOTS[index];
+      print.visible = appear > 0 && leave < 1;
+      print.position.set(slot.x, slot.y - leave * 0.9, 0.5);
+      print.rotation.set(0, 0, slot.tilt * (1 - appear * 0.4));
+      print.scale.setScalar(appear > 0 ? Math.max(0.001, outBack(appear) * 0.58) : 0.001);
+      print.traverse((child) => {
+        const material = (child as THREE.Mesh).material as THREE.Material | undefined;
+        if (material) material.opacity = 1 - leave;
+      });
     });
+    if (flash.current) flash.current.intensity = flashAmount * 2.4;
 
-    // Scan: on its own clock in the hero, then pinned to the two photo steps.
-    let sweep: number | null = null;
-    if (s < 0.15) sweep = (time % 4.5) / 2.2;
-    else if (s < 1) sweep = (s - 0.15) / 0.85;
-    else if (s > 2 && s < 3) sweep = s - 2;
-    if (scan.current) {
-      const active = sweep !== null && sweep <= 1;
-      scan.current.visible = active;
-      if (active) scan.current.position.y = H / 2 + 0.05 - (H + 0.1) * (sweep as number);
-    }
-
-    // Verdict: the box comes open for "opened", sits ajar for "inconclusive".
+    // Verdict: the flaps tear open for "opened", sit ajar for "inconclusive".
     const verdict = s - 3;
     let open = 0;
-    if (verdict > 0.33 && verdict < 0.67) open = bump((verdict - 0.33) / 0.34) * 1.15;
-    else if (verdict >= 0.67 && verdict < 1) open = bump((verdict - 0.67) / 0.33) * 0.3;
+    if (verdict > 1 / 3 && verdict < 2 / 3) open = bump((verdict - 1 / 3) * 3) * 1.25;
+    else if (verdict >= 2 / 3 && verdict < 1) open = bump((verdict - 2 / 3) * 3) * 0.32;
     if (flapFront.current) flapFront.current.rotation.x = open;
     if (flapBack.current) flapBack.current.rotation.x = -open;
 
-    if (ring.current) {
-      if (verdict < 0) ringColor.copy(colors.blue);
-      else if (verdict < 0.33) ringColor.copy(colors.green);
-      else if (verdict < 0.67) ringColor.copy(colors.red);
-      else if (verdict < 1) ringColor.copy(colors.amber);
-      else ringColor.copy(colors.brand);
-      const material = ring.current.material as THREE.MeshBasicMaterial;
-      material.color.lerp(ringColor, 0.08);
-      material.opacity = verdict >= 0 ? 0.85 : 0.35;
+    // Which stamp is on the box, and how far through its landing it is.
+    let kind: StampKind = "intact";
+    let landing = heroStamp;
+    let fade = 1 - clamp01(s / 0.25);
+    if (s >= 4) {
+      kind = "manual";
+      landing = clamp01((s - 4.08) / 0.1);
+      fade = 1;
+    } else if (verdict >= 0) {
+      const third = Math.min(2, Math.floor(verdict * 3));
+      kind = (["intact", "opened", "inconclusive"] as const)[third];
+      landing = clamp01((verdict - third / 3 - 0.03) / 0.07);
+      fade = 1;
+    }
+    if (stamp.current) {
+      const material = stamp.current.material as THREE.MeshStandardMaterial;
+      if (material.map !== stamps[kind]) {
+        material.map = stamps[kind];
+        material.needsUpdate = true;
+      }
+      const pose = stampPose(landing);
+      // The hero's stamp fades as the story starts rather than snapping off.
+      material.opacity = pose.opacity * fade;
+      stamp.current.visible = material.opacity > 0.01;
+      stamp.current.scale.setScalar(pose.scale);
+      stamp.current.rotation.z = pose.rotation;
     }
   });
 
   return (
-    <group ref={tilt} position={[0, -0.15, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -H / 2 - 0.42, 0]}>
-        <planeGeometry args={[4.2, 4.2]} />
-        <meshBasicMaterial map={floor} transparent depthWrite={false} />
-      </mesh>
-      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, -H / 2 - 0.4, 0]}>
-        <ringGeometry args={[1.55, 1.62, 96]} />
-        <meshBasicMaterial color={palette.blue} transparent opacity={0.35} depthWrite={false} />
+    <group ref={tilt}>
+      <hemisphereLight intensity={0.75} groundColor={palette["kraft-deep"]} />
+      <directionalLight position={[4, 6, 5]} intensity={1.85} />
+      <directionalLight position={[-5, 2, 3]} intensity={0.45} />
+      <ambientLight ref={flash} intensity={0} />
+
+      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} position={[0, -H / 2 - 0.004, 0]}>
+        <planeGeometry args={[3.1, 3.1]} />
+        <meshBasicMaterial map={floor} transparent depthWrite={false} opacity={0} />
       </mesh>
 
-      <group ref={spin}>
-        <mesh>
-          <boxGeometry args={[W, H, D]} />
-          <meshStandardMaterial color={box} roughness={0.62} metalness={0.02} />
+      <group ref={turn}>
+        <mesh geometry={body}>
+          <meshStandardMaterial map={kraft} roughness={0.92} metalness={0} />
         </mesh>
-        <Edges color={palette.brand} />
-        <LogoCross color={palette.brand} z={D / 2 + 0.004} />
-        <LogoCross color={palette.brand} z={-D / 2 - 0.004} flip />
 
-        {/* Inside the box: only visible once a flap lifts. */}
+        {/* Inside the carton: only seen once a flap lifts. */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, H / 2 + 0.001, 0]}>
-          <planeGeometry args={[W - BAR * 2, D - BAR * 2]} />
+          <planeGeometry args={[W - 0.06, D - 0.06]} />
           <meshBasicMaterial color={inside} />
         </mesh>
-        <Flap ref={flapFront} side={1} color={box} tape={palette.blue} />
-        <Flap ref={flapBack} side={-1} color={box} tape={palette.blue} />
+        <Flap ref={flapFront} side={1} kraft={kraft} tape={tape} />
+        <Flap ref={flapBack} side={-1} kraft={kraft} tape={tape} />
 
-        {LANDINGS.map((_, index) => (
-          <group
-            key={index}
-            ref={(node) => {
-              cards.current[index] = node;
-            }}
-          >
-            <mesh>
-              <planeGeometry args={[0.62, 0.62]} />
-              <meshStandardMaterial color={palette["thumb-bg"]} roughness={0.4} side={THREE.DoubleSide} />
-            </mesh>
-            <mesh position={[0, 0, 0.003]}>
-              <planeGeometry args={[0.54, 0.54]} />
-              <meshBasicMaterial map={photo} toneMapped={false} />
-            </mesh>
-          </group>
+        {/* The tape's ends, folded down over the two end faces. They stay put
+            when the flaps tear open, which is how real tamper tape fails. */}
+        {([1, -1] as const).map((side) => (
+          <mesh key={side} position={[side * (W / 2 + 0.002), H / 2 - 0.17, 0]} rotation={[0, (side * Math.PI) / 2, 0]}>
+            <planeGeometry args={[TAPE, 0.34]} />
+            <TapeMaterial map={tape} />
+          </mesh>
         ))}
 
-        <group ref={scan} visible={false}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[W + 0.5, D + 0.5]} />
-            <meshBasicMaterial
-              color={palette.blue}
-              transparent
-              opacity={0.22}
-              side={THREE.DoubleSide}
-              depthWrite={false}
-            />
-          </mesh>
-          <ScanOutline color={palette.blue} />
-        </group>
-      </group>
-    </group>
-  );
-}
-
-/** The box's twelve edges as solid bars rather than GL lines, which are one
- *  pixel wide on every platform — the logo's box is drawn with a thick stroke. */
-function Edges({ color }: { color: string }) {
-  const bars = useMemo(() => {
-    const list: { position: [number, number, number]; size: [number, number, number] }[] = [];
-    for (const y of [-H / 2, H / 2]) {
-      for (const z of [-D / 2, D / 2]) list.push({ position: [0, y, z], size: [W + BAR, BAR, BAR] });
-      for (const x of [-W / 2, W / 2]) list.push({ position: [x, y, 0], size: [BAR, BAR, D + BAR] });
-    }
-    for (const x of [-W / 2, W / 2]) {
-      for (const z of [-D / 2, D / 2]) list.push({ position: [x, 0, z], size: [BAR, H + BAR, BAR] });
-    }
-    return list;
-  }, []);
-
-  return (
-    <>
-      {bars.map((bar, index) => (
-        <mesh key={index} position={bar.position}>
-          <boxGeometry args={bar.size} />
-          <meshStandardMaterial color={color} roughness={0.5} />
+        <mesh position={[-0.42, 0.16, D / 2 + 0.003]}>
+          <planeGeometry args={[0.82, 0.5]} />
+          <meshStandardMaterial map={label} roughness={0.75} />
         </mesh>
+
+        <mesh ref={stamp} position={[0.44, -0.24, D / 2 + 0.005]} visible={false}>
+          <planeGeometry args={[0.74, 0.42]} />
+          <meshStandardMaterial
+            map={stamps.intact}
+            transparent
+            depthWrite={false}
+            roughness={0.9}
+            polygonOffset
+            polygonOffsetFactor={-2}
+          />
+        </mesh>
+      </group>
+
+      {PRINT_SLOTS.map((_, index) => (
+        <group
+          key={index}
+          visible={false}
+          ref={(node) => {
+            prints.current[index] = node;
+          }}
+        >
+          <mesh>
+            <planeGeometry args={[1, 1.12]} />
+            <meshStandardMaterial color={palette["label-paper"]} roughness={0.6} transparent />
+          </mesh>
+          <mesh position={[0, 0.05, 0.002]}>
+            <planeGeometry args={[0.88, 0.88]} />
+            <meshStandardMaterial map={photos[index]} roughness={0.5} transparent />
+          </mesh>
+        </group>
       ))}
-    </>
+    </group>
   );
 }
 
-/** The two strokes from the logo mark's box (`components/Logo.tsx`): a line
- *  across the upper third and one down the middle beneath it. */
-function LogoCross({ color, z, flip = false }: { color: string; z: number; flip?: boolean }) {
-  const seam = H / 2 - H * 0.38;
-  const drop = seam + H / 2;
+function TapeMaterial({ map }: { map: THREE.Texture }) {
+  // Clear-coated: tamper tape is glossy plastic on matte cardboard, and that
+  // contrast in sheen is most of what makes the carton read as an object.
   return (
-    <group position={[0, 0, z]} rotation={[0, flip ? Math.PI : 0, 0]}>
-      <mesh position={[0, seam, 0]}>
-        <boxGeometry args={[W, BAR * 0.8, 0.006]} />
-        <meshStandardMaterial color={color} />
-      </mesh>
-      <mesh position={[0, seam - drop / 2, 0]}>
-        <boxGeometry args={[BAR * 0.8, drop, 0.006]} />
-        <meshStandardMaterial color={color} />
-      </mesh>
-    </group>
+    <meshPhysicalMaterial
+      map={map}
+      roughness={0.35}
+      clearcoat={0.7}
+      clearcoatRoughness={0.25}
+      polygonOffset
+      polygonOffsetFactor={-1}
+    />
   );
 }
 
@@ -344,114 +455,220 @@ function LogoCross({ color, z, flip = false }: { color: string; z: number; flip?
 function Flap({
   ref,
   side,
-  color,
+  kraft,
   tape,
 }: {
   ref: RefObject<THREE.Group | null>;
   side: 1 | -1;
-  color: THREE.Color;
-  tape: string;
+  kraft: THREE.Texture;
+  tape: THREE.Texture;
 }) {
   const half = D / 2;
+  const halfTape = useMemo(() => {
+    const texture = tape.clone();
+    texture.repeat.set(1, 0.5);
+    texture.offset.set(0, side === 1 ? 0 : 0.5);
+    texture.needsUpdate = true;
+    return texture;
+  }, [tape, side]);
+  useEffect(() => () => halfTape.dispose(), [halfTape]);
+
   return (
-    <group ref={ref} position={[0, H / 2 + 0.012, (side * D) / 2]}>
+    <group ref={ref} position={[0, H / 2 + FLAP / 2, (side * D) / 2]}>
       <mesh position={[0, 0, (-side * half) / 2]}>
-        <boxGeometry args={[W - 0.01, 0.02, half - 0.006]} />
-        <meshStandardMaterial color={color} roughness={0.7} />
+        <boxGeometry args={[W - 0.012, FLAP, half - 0.004]} />
+        <meshStandardMaterial map={kraft} roughness={0.92} />
       </mesh>
-      <mesh position={[0, 0.013, -side * (half - 0.06)]}>
-        <boxGeometry args={[W * 0.86, 0.006, 0.12]} />
-        <meshStandardMaterial color={tape} transparent opacity={0.7} roughness={0.3} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLAP / 2 + 0.001, side * (TAPE / 4 - half)]}>
+        <planeGeometry args={[W + 0.004, TAPE / 2]} />
+        <TapeMaterial map={halfTape} />
       </mesh>
     </group>
   );
 }
 
-function ScanOutline({ color }: { color: string }) {
-  const geometry = useMemo(
-    () => new THREE.EdgesGeometry(new THREE.PlaneGeometry(W + 0.5, D + 0.5)),
-    []
-  );
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return (
-    <lineSegments geometry={geometry} rotation={[-Math.PI / 2, 0, 0]}>
-      <lineBasicMaterial color={color} />
-    </lineSegments>
-  );
+// ── Painted textures ─────────────────────────────────────────────────────────
+// Everything printed on the carton is drawn once onto a canvas: no image files
+// to ship, and every color comes from the theme tokens.
+
+/** A seeded generator, so the kraft grain is the same on every visit. */
+function seeded(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-/** A soft contact shadow under the box: a radial fade drawn once on a canvas. */
-function floorTexture(color: string): THREE.CanvasTexture {
+function canvasTexture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext("2d");
-  if (context) {
-    const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, hexWithAlpha(color, 0.28));
-    gradient.addColorStop(0.45, hexWithAlpha(color, 0.1));
-    gradient.addColorStop(1, hexWithAlpha(color, 0));
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 256, 256);
-  }
+  if (context) draw(context);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
   return texture;
 }
 
-/** The "photo" on each card: a viewfinder around a small box, the same picture
- *  the still fallback draws, so the two versions of the page tell one story. */
-function photoTexture(palette: Palette): THREE.CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d");
-  if (context) {
-    context.fillStyle = palette["thumb-bg"];
-    context.fillRect(0, 0, size, size);
-    context.fillStyle = hexWithAlpha(palette.blue, 0.16);
-    context.fillRect(0, 0, size, size);
-
-    context.strokeStyle = palette.brand;
-    context.lineWidth = 9;
-    context.lineJoin = "round";
-    context.beginPath();
-    context.moveTo(70, 150);
-    context.lineTo(128, 122);
-    context.lineTo(186, 150);
-    context.lineTo(128, 178);
-    context.closePath();
-    context.moveTo(70, 150);
-    context.lineTo(70, 104);
-    context.lineTo(128, 76);
-    context.lineTo(186, 104);
-    context.lineTo(186, 150);
-    context.stroke();
-
-    context.strokeStyle = palette.blue;
-    context.lineWidth = 7;
-    const inset = 26;
-    const arm = 34;
-    context.beginPath();
-    for (const [x, y, dx, dy] of [
-      [inset, inset, 1, 1],
-      [size - inset, inset, -1, 1],
-      [size - inset, size - inset, -1, -1],
-      [inset, size - inset, 1, -1],
-    ]) {
-      context.moveTo(x, y + dy * arm);
-      context.lineTo(x, y);
-      context.lineTo(x + dx * arm, y);
-    }
-    context.stroke();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-}
-
-function hexWithAlpha(hex: string, alpha: number): string {
-  const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#000000";
+function withAlpha(hex: string, alpha: number): string {
+  const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#808080";
   const channel = (offset: number) => parseInt(value.slice(offset, offset + 2), 16);
   return `rgba(${channel(1)}, ${channel(3)}, ${channel(5)}, ${alpha})`;
+}
+
+/** Recycled cardboard: a base tone, long fibres in the darker kraft, a few
+ *  pale flecks, and the corrugation showing faintly through the liner. */
+function kraftTexture(palette: Palette) {
+  return canvasTexture(1024, 1024, (context) => {
+    const random = seeded(1042);
+    context.fillStyle = palette.kraft;
+    context.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 2600; i += 1) {
+      const x = random() * 1024;
+      const y = random() * 1024;
+      const length = 8 + random() * 46;
+      const angle = (random() - 0.5) * 0.5;
+      context.strokeStyle = withAlpha(random() > 0.3 ? palette["kraft-deep"] : palette["label-paper"], 0.05 + random() * 0.1);
+      context.lineWidth = 0.6 + random() * 1.4;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+      context.stroke();
+    }
+    for (let x = 0; x < 1024; x += 18) {
+      context.fillStyle = withAlpha(palette["kraft-shade"], 0.07);
+      context.fillRect(x, 0, 7, 1024);
+    }
+  });
+}
+
+/** Printed tamper tape: the phrase repeated along it, with the perforation
+ *  rings that tear when it is lifted. */
+function tapeTexture(palette: Palette, fontsReady: boolean) {
+  return canvasTexture(2048, 256, (context) => {
+    context.fillStyle = palette.tape;
+    context.fillRect(0, 0, 2048, 256);
+    context.fillStyle = withAlpha(palette["label-paper"], 0.92);
+    context.font = `600 ${fontsReady ? 76 : 70}px ${palette["font-text"]}`;
+    context.direction = "rtl";
+    context.textBaseline = "middle";
+    context.textAlign = "center";
+    for (let x = 256; x < 2048; x += 512) context.fillText("נחתם בתמונה", x, 132);
+    context.strokeStyle = withAlpha(palette["label-paper"], 0.5);
+    context.lineWidth = 3;
+    for (let x = 0; x < 2048; x += 512) {
+      for (const y of [40, 216]) {
+        context.beginPath();
+        context.arc(x, y, 10, 0, Math.PI * 2);
+        context.stroke();
+      }
+    }
+  });
+}
+
+/** The shipping label. Sample data, as the app's own seed uses: delivery
+ *  1042, package 2 of 4. */
+function labelTexture(palette: Palette, fontsReady: boolean) {
+  return canvasTexture(820, 500, (context) => {
+    context.fillStyle = palette["label-paper"];
+    context.fillRect(0, 0, 820, 500);
+    context.fillStyle = palette["label-ink"];
+    context.direction = "rtl";
+    context.textAlign = "right";
+    context.textBaseline = "alphabetic";
+    context.font = `600 ${fontsReady ? 66 : 60}px ${palette["font-text"]}`;
+    context.fillText("משלוח 1042", 770, 110);
+    context.font = `400 40px ${palette["font-text"]}`;
+    context.fillStyle = withAlpha(palette["label-ink"], 0.72);
+    context.fillText("חבילה 2 מתוך 4", 770, 172);
+    // A barcode, drawn from a seed so it never changes between visits.
+    const random = seeded(4);
+    context.fillStyle = palette["label-ink"];
+    let x = 50;
+    while (x < 770) {
+      const bar = 3 + Math.floor(random() * 4) * 3;
+      context.fillRect(x, 236, bar, 170);
+      x += bar + 4 + Math.floor(random() * 3) * 4;
+    }
+    context.font = `400 30px ${palette["font-text"]}`;
+    context.fillStyle = withAlpha(palette["label-ink"], 0.6);
+    context.textAlign = "left";
+    context.direction = "ltr";
+    context.fillText("PP-1042-02", 50, 456);
+  });
+}
+
+/** An ink stamp: a double rounded border, the word, and the patchy coverage of
+ *  real ink, made by knocking small holes out of the finished stamp. */
+function stampTexture(word: string, line: string, ink: string, palette: Palette, fontsReady: boolean) {
+  return canvasTexture(740, 420, (context) => {
+    const random = seeded(word.length * 97 + 13);
+    context.strokeStyle = ink;
+    context.fillStyle = ink;
+    context.lineJoin = "round";
+    context.lineWidth = 14;
+    context.beginPath();
+    context.roundRect(22, 22, 696, 376, 34);
+    context.stroke();
+    context.lineWidth = 5;
+    context.beginPath();
+    context.roundRect(52, 52, 636, 316, 18);
+    context.stroke();
+
+    context.direction = "rtl";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = `500 34px ${palette["font-text"]}`;
+    context.fillText(line, 370, 112);
+    const size = word.length > 6 ? 118 : 148;
+    context.font = `900 ${fontsReady ? size : size - 10}px ${palette["font-display"]}`;
+    context.fillText(word, 370, 240);
+
+    // Knocking holes out is about alpha only, so the fill's color is irrelevant.
+    context.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 1400; i += 1) {
+      context.fillStyle = `rgba(0, 0, 0, ${0.25 + random() * 0.75})`;
+      context.beginPath();
+      context.arc(random() * 740, random() * 420, 0.6 + random() * 2.6, 0, Math.PI * 2);
+      context.fill();
+    }
+  });
+}
+
+/** What a print shows: the carton from one of its four sides, the tape
+ *  running across it at that side's angle. */
+function photoTexture(palette: Palette, side: number) {
+  return canvasTexture(256, 256, (context) => {
+    context.fillStyle = palette["kraft-shade"];
+    context.fillRect(0, 0, 256, 256);
+    context.fillStyle = palette.kraft;
+    context.fillRect(30, 46, 196, 170);
+    context.save();
+    context.translate(128, 131);
+    context.rotate([0.06, -0.04, 0.1, -0.08][side]);
+    context.fillStyle = palette.tape;
+    context.fillRect(-18 + side * 6, -120, 34, 240);
+    context.restore();
+    if (side === 0) {
+      context.fillStyle = palette["label-paper"];
+      context.fillRect(140, 70, 66, 42);
+    }
+  });
+}
+
+/** A soft contact shadow under the carton, drawn once. A shadow is the absence
+ *  of light in either theme, so it is black at low alpha rather than a token. */
+function shadowTexture() {
+  return canvasTexture(256, 256, (context) => {
+    const gradient = context.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gradient.addColorStop(0, "rgba(0, 0, 0, 0.34)");
+    gradient.addColorStop(0.38, "rgba(0, 0, 0, 0.11)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 256, 256);
+  });
 }

@@ -62,6 +62,24 @@
   --red-soft: #ff636329;
   --amber: #8e6100;
   --amber-soft: #c98a0022;
+
+  /* The entry page's package (DESIGN.md §4.5): physical materials rather than
+     UI colors. Kraft in three lights for the three visible faces, the tamper
+     tape in a printed blue that continues --brand, and the shipping label.
+     Dark mode dims them like an object under lower light; it does not invert
+     them, because cardboard is not a surface that has a dark theme. */
+  --kraft: #c9a274;
+  --kraft-shade: #b48b5c;
+  --kraft-deep: #9c7547;
+  --tape: #1f4f96;
+  --label-paper: #fbf8f1;
+  --label-ink: #1f1c18;
+  /* Stamp ink. Physical too: a verdict stamped on a carton is the same deep
+     green in a dark room, where the UI's lightened --green would glow. */
+  --ink-green: #2f6a1d;
+  --ink-red: #b3261e;
+  --ink-amber: #87590a;
+  --ink-blue: #1f4688;
 }
 
 /* Dark mode, twice over: once for the system preference, once for an explicit
@@ -114,6 +132,17 @@
     --red-soft: #ff777738;
     --amber: #d89400;
     --amber-soft: #d8940038;
+
+    --kraft: #a07c53;
+    --kraft-shade: #8a6a44;
+    --kraft-deep: #725636;
+    --tape: #1d4589;
+    --label-paper: #e8e3d7;
+    --label-ink: #1f1c18;
+    --ink-green: #2f6a1d;
+    --ink-red: #b3261e;
+    --ink-amber: #87590a;
+    --ink-blue: #1f4688;
   }
 }
 
@@ -158,6 +187,17 @@
   --red-soft: #ff777738;
   --amber: #d89400;
   --amber-soft: #d8940038;
+
+  --kraft: #a07c53;
+  --kraft-shade: #8a6a44;
+  --kraft-deep: #725636;
+  --tape: #1d4589;
+  --label-paper: #e8e3d7;
+  --label-ink: #1f1c18;
+  --ink-green: #2f6a1d;
+  --ink-red: #b3261e;
+  --ink-amber: #87590a;
+  --ink-blue: #1f4688;
 }
 
 body {
@@ -609,448 +649,5 @@ table {
   .nav-link {
     transform: none !important;
     transition: color 0.2s;
-  }
-}
-
-/* ── The entry page (`/welcome`, DESIGN.md §4.5) ─────────────────────────────
-   The one screen allowed to perform. Everything below is scoped under
-   .welcome so none of it can leak onto the work screens, and every color is
-   still a token: the page has to read in both themes like the rest. */
-.welcome {
-  background: var(--bg);
-  /* The glow and the grid bleed past the column edges by design; this keeps
-     them from widening the page into a sideways scroll on a phone. `clip`
-     rather than `hidden`, because `hidden` would break the sticky stage. */
-  overflow-x: clip;
-}
-
-.welcome-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--surface-header);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
-}
-.welcome-bar-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.welcome-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 800;
-  font-size: 15px;
-  color: var(--brand);
-  text-decoration: none;
-}
-.welcome-bar-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.welcome-bar-cta {
-  padding: 8px 18px;
-  font-size: 13px;
-  text-decoration: none;
-}
-
-/* The story: copy on the reading side (right, in RTL), the stage beside it,
-   held in place while the steps scroll past. */
-.welcome-story {
-  position: relative;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 48px;
-}
-/* A faint blueprint grid behind the hero, fading out from the box. Only the
-   mask's alpha counts, so its black is not a color and needs no token. */
-.welcome-story::before {
-  content: "";
-  position: absolute;
-  inset: 0 -20vw auto;
-  height: 100vh;
-  pointer-events: none;
-  background-image: linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 60% 70% at 30% 40%, #000, transparent 75%);
-}
-.welcome-copy {
-  position: relative;
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-.welcome-stage {
-  position: sticky;
-  top: 64px;
-  grid-column: 2;
-  grid-row: 1;
-  height: calc(100vh - 64px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-}
-.welcome-stage-glow {
-  position: absolute;
-  inset: 12% 6%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, var(--blue-soft), transparent 62%),
-    radial-gradient(circle at 65% 65%, var(--purple-soft), transparent 58%);
-  filter: blur(40px);
-  pointer-events: none;
-}
-/* Wider than its column, toward the page edge: the cards orbit outside the
-   box, and a canvas cut at the column line crops them mid-flight. */
-.welcome-canvas {
-  position: absolute;
-  inset: 0 -4% 0 -14%;
-  /* The scene follows the pointer from window events, so the canvas never
-     needs to take a click — and must not, where it overlaps the gutter. */
-  pointer-events: none;
-}
-.welcome-still {
-  position: relative;
-  width: min(100%, 460px);
-  height: auto;
-}
-
-.welcome-hero {
-  min-height: calc(100vh - 64px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 48px 0;
-}
-.welcome-eyebrow {
-  margin: 0 0 20px;
-  padding: 6px 12px;
-  border-radius: 9999px;
-  background: var(--blue-soft);
-  color: var(--brand);
-  font-size: 13px;
-  font-weight: 600;
-}
-.welcome-title {
-  margin: 0;
-  font-size: clamp(38px, 5.2vw, 68px);
-  line-height: 1.04;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--wordmark);
-}
-.welcome-title > span {
-  display: block;
-}
-.welcome-title-accent {
-  background: linear-gradient(90deg, var(--blue), var(--brand));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Descenders sit outside the line box at this line-height and would be cut
-     off by the clipped background without a little room. */
-  padding-bottom: 0.08em;
-}
-.welcome-lead {
-  margin: 24px 0 0;
-  max-width: 34em;
-  font-size: 18px;
-  line-height: 1.65;
-  color: var(--text-secondary);
-}
-.welcome-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
-}
-.welcome-cta {
-  padding: 14px 28px;
-  font-size: 15px;
-  text-decoration: none;
-}
-.welcome-cta-quiet {
-  display: inline-flex;
-  align-items: center;
-  padding: 13px 26px;
-  border: 1px solid var(--border-field);
-  border-radius: 9999px;
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-  transition: background 0.15s;
-}
-.welcome-cta-quiet:hover {
-  background: var(--tint);
-}
-.welcome-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  width: 100%;
-  max-width: 520px;
-  margin: 48px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-.welcome-facts dt {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--brand);
-}
-.welcome-facts dd {
-  margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-.welcome-scroll-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 40px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-.welcome-scroll-hint svg {
-  animation: welcome-nudge 1.8s ease-in-out infinite;
-}
-@keyframes welcome-nudge {
-  50% {
-    transform: translateY(4px);
-  }
-}
-
-.welcome-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-/* Equal heights are load-bearing: WelcomePage maps scroll progress across the
-   list linearly onto the five scene stages. */
-.welcome-step {
-  min-height: 78vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 14px;
-  opacity: 0.4;
-  transition: opacity 0.4s;
-}
-.welcome-step.is-active {
-  opacity: 1;
-}
-.welcome-step-number {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--blue);
-  font-variant-numeric: tabular-nums;
-}
-.welcome-step-title {
-  margin: 0;
-  font-size: clamp(28px, 3.4vw, 44px);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--wordmark);
-}
-.welcome-step-body {
-  margin: 0;
-  max-width: 30em;
-  font-size: 17px;
-  line-height: 1.7;
-  color: var(--text-secondary);
-}
-.welcome-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.welcome-badge {
-  padding: 5px 12px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.welcome-statement {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 32px;
-}
-.welcome-statement-text {
-  max-width: 980px;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(32px, 5vw, 64px);
-  font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
-  color: var(--wordmark);
-}
-
-.welcome-roles {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 96px 32px 120px;
-}
-.welcome-roles-title {
-  margin: 0 0 32px;
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--wordmark);
-}
-.welcome-role-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-.welcome-role {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 32px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-  color: var(--text);
-  text-decoration: none;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-.welcome-role:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-raised);
-  border-color: var(--brand);
-}
-.welcome-role-kicker {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--blue);
-}
-.welcome-role-name {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--wordmark);
-}
-.welcome-role-body {
-  max-width: 28em;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-.welcome-role-go {
-  position: absolute;
-  top: 28px;
-  left: 32px;
-  font-size: 22px;
-  color: var(--brand);
-  transition: transform 0.2s;
-}
-.welcome-role:hover .welcome-role-go {
-  transform: translateX(-4px);
-}
-
-.welcome-footer {
-  padding: 28px 32px;
-  border-top: 1px solid var(--border);
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-/* Still mode (reduced motion): the same page with nothing to wait for. The
-   steps keep their order but drop the tall scroll panels that only exist to
-   give the scene room to act. */
-.welcome.is-still .welcome-step {
-  min-height: 0;
-  padding: 48px 0;
-  opacity: 1;
-}
-.welcome.is-still .welcome-statement {
-  min-height: 0;
-  padding: 120px 32px;
-}
-
-/* Phone and narrow tablet: one column, the stage as a band across the top
-   that the copy scrolls up beneath. */
-@media (max-width: 860px) {
-  .welcome-bar-inner,
-  .welcome-story,
-  .welcome-roles {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-  .welcome-story {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .welcome-stage {
-    grid-column: 1;
-    grid-row: 1;
-    height: 40vh;
-    z-index: 2;
-    background: var(--bg);
-    /* The copy slides under the band; a soft lower edge keeps that from
-       reading as text being guillotined. */
-    mask-image: linear-gradient(#000 82%, transparent);
-  }
-  .welcome-copy {
-    grid-row: 2;
-  }
-  .welcome-hero {
-    min-height: 0;
-    padding: 8px 0 48px;
-  }
-  .welcome-step {
-    min-height: 62vh;
-  }
-  .welcome-facts {
-    gap: 12px;
-  }
-  .welcome-role-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .welcome-role {
-    padding: 24px;
-  }
-  .welcome-role-go {
-    top: 22px;
-    left: 24px;
-  }
-  .welcome.is-still .welcome-stage {
-    position: relative;
-    top: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-scroll-hint svg {
-    animation: none;
-  }
-  .welcome-role:hover,
-  .welcome-role:hover .welcome-role-go {
-    transform: none;
   }
 }

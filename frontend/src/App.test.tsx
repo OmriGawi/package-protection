@@ -58,7 +58,7 @@ describe("App shell", () => {
 
     // Lazy-loaded, so it arrives a tick after the shell.
     expect(
-      await screen.findByRole("heading", { level: 1, name: "יודעים אם החבילה נפתחה בדרך." })
+      await screen.findByRole("heading", { level: 1, name: "נחתם בתמונה. נבדק בתמונה." })
     ).toBeInTheDocument();
     // Its own header, not the work screens' nav.
     expect(screen.queryByRole("link", { name: "המשלוחים שלי", current: "page" })).not.toBeInTheDocument();
@@ -72,6 +72,6 @@ describe("App shell", () => {
 
     expect(screen.getByRole("link", { name: "המשלוחים שלי" })).toHaveAttribute("href", "/deliveries");
     expect(screen.getByRole("main", { name: "תוכן ראשי" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /יודעים אם החבילה/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /נחתם בתמונה/ })).not.toBeInTheDocument();
   });
 });

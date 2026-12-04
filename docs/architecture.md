@@ -64,11 +64,14 @@ the two dark blocks have not drifted apart.
 The entry page (`/welcome`, DESIGN.md §4.5) is the only route outside the
 shared shell of header and centred column, and the only one that loads
 lazily. `App.tsx` imports `pages/WelcomePage` dynamically, and that page imports
-`components/welcome/HeroScene` dynamically again, so GSAP lives in the page's
-chunk and three.js in the scene's, and neither is in the bundle the work
+`components/welcome/HeroScene` dynamically again, so the page's stylesheet
+(`pages/welcome.css`) and fonts (`public/fonts/`) travel with the page's chunk
+and three.js with the scene's, and none of it is in the bundle the work
 screens load. `lib/motion.ts` decides whether the scene runs at all (reduced
-motion, WebGL), and `lib/themeTokens.ts` hands the scene the resolved token
-colors, since a WebGL material cannot read `var(--brand)`.
+motion, WebGL) and which story step is being read, `lib/reveal.ts` is the
+page's one scroll reveal (Web Animations API, no library), and
+`lib/themeTokens.ts` hands the scene the resolved token colors and typefaces,
+since a WebGL material cannot read `var(--brand)`.
 
 The `routes → services → lib` split is the one structural rule on the backend:
 routes own HTTP, services own decisions, lib owns the seams. A service never

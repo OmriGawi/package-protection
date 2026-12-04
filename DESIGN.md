@@ -345,47 +345,66 @@ for production, not something a no-auth mockup can meaningfully simulate.
 
 **Added 2026-12-02.** `/` used to redirect straight to My Deliveries (§4.3).
 It now lands on an entry page that says what the app is for and routes into
-it: "המשלוחים שלי" (`/deliveries`) for an Employee, "לוח בקרה" (`/dashboard`)
-for an Inventory Manager, plus "כניסה למערכת" in its own header. The work
-screens are unchanged and still reachable directly; a bookmark to
-`/deliveries` never sees the entry page.
+it: "המשלוחים שלי" (`/deliveries`) for an Employee, "לוח הבקרה למנהלים"
+(`/dashboard`) for an Inventory Manager, plus both in its own header and two
+role cards at the end. The work screens are unchanged and still reachable
+directly; a bookmark to `/deliveries` never sees the entry page.
 
 The split is deliberate. The work screens are used all day, so motion there
 has to stay small and fast. The entry page is seen once per visit, so it is
-the one place that performs:
+the one place that performs — and even here the rule is one strong idea per
+section, not effects for their own sake.
 
-- **A 3D package** built in code (three.js via react-three-fiber, no model
-  files): the logo mark's box, with four photo cards that orbit it, a scan
-  plane that sweeps it, and a ring beneath it. It turns slowly and leans
-  toward the pointer.
-- **The product flow, told by scrolling**: five steps — photograph before
-  shipping, ship, receive and photograph, verdict, manager review — each a
-  panel beside the box, which acts each one out: the cards land on the faces,
-  the box lifts and turns, a second scan runs, the ring goes green / red (box
-  opened) / amber (ajar), then settles. Scroll position drives the scene
-  directly (GSAP ScrollTrigger), so scrolling back rewinds it. The badges use
-  the app's own strings from `lib/display.ts`, so the page never names a state
-  differently from the screen behind it.
-- **A pinned closing line** whose words light up as it is scrolled through,
-  then one card per role.
+- **One metaphor: the sealed carton.** The hero is a 3D kraft box (three.js
+  via react-three-fiber, built in code, no model files) sealed with blue tamper
+  tape printed "נחתם בתמונה", with a shipping label for delivery 1042 and an
+  ink stamp. Tamper-evident tape is the physical ancestor of what the app does
+  with two sets of photos, so the object explains the product before the copy
+  does. On load the box rises into place and a "תקינה" stamp lands on it; the
+  box leans toward the pointer.
+- **The product flow, told by scrolling.** Five steps — צילום ביציאה, בדרך,
+  צילום בהגעה, תוצאת בדיקה, סקירת מנהל — scroll past a sticky stage where the
+  box acts each one out: four photo prints appear above it, each with a camera
+  flash; it lifts and turns as it ships; four new prints on arrival; then three
+  stamps in turn, with the flaps torn open for "נפתחה" and ajar for "דורש
+  בדיקה"; and a blue "נבדק ידנית" stamp for the manager. Scroll position
+  drives the scene directly, so scrolling back rewinds it. The badges use the
+  app's own strings from `lib/display.ts`.
+- **Type and color.** Frank Ruhl Libre for headings and IBM Plex Sans Hebrew
+  for text, self-hosted woff2 (SIL OFL, `frontend/public/fonts/`), on this page
+  only; the work screens keep Heebo. Color stays the app's: its tokens, its
+  brand navy for the one solid band (the role cards), and physical tokens for
+  the carton (`--kraft*`, `--tape`, `--label-*`, `--ink-*`) that dim rather
+  than invert in dark mode, because cardboard has no dark theme.
+- **One reveal.** Copy rises 100px and fades in over 1000ms on outQuart, 100ms
+  apart, as it scrolls into view — the numbers measured on the reference site,
+  where a quick 200ms fade had read as nothing happening. It is the only reveal
+  on the page.
+
+What it deliberately does not have, because each read as template rather than
+product (design study, 2026-12-04): a pill label above the headline, a
+two-colour headline, a dark grid with a glow, a glowing primitive, a row of
+counts, a sentence that lights up word by word, and a scroll-hint chevron.
 
 Constraints it is built to:
 
-- **Reduced motion gets a still page**, not a slower one: no scroll-driven
-  animation, no pinning, and an SVG drawing of the same scene in place of the
-  canvas. A browser that cannot report the preference is treated as asking
-  for stillness.
+- **Reduced motion gets a still page**, not a slower one: no reveal, no
+  scroll-driven scene, and an SVG drawing of the carton in place of the canvas.
+  A browser that cannot report the preference is treated as asking for
+  stillness. Content is never hidden until the reveal is actually watching it,
+  so a page whose script never runs still shows everything.
 - **No WebGL, no problem**: the same drawing stands in when a context cannot
   be created (policy, blocklisted GPU, remote desktop) or when the scene
   throws later. The rest of the page does not depend on the scene.
-- **The rest of the app pays nothing.** The page is a lazy route and the
-  scene a second lazy chunk inside it, so GSAP and three.js load only on
-  `/welcome`, and three.js only when the scene will actually be shown.
-  Rendering stops while the canvas is off-screen and the device pixel ratio
-  is capped at 1.5.
+- **The rest of the app pays nothing.** The page, its stylesheet and its
+  fonts are a lazy route, and the scene a second lazy chunk inside it, so
+  three.js loads only on `/welcome`, and only when the scene will be shown.
+  Motion is CSS and the Web Animations API; there is no animation library.
+  Rendering stops while the canvas is off-screen and the device pixel ratio is
+  capped at 1.5.
 - **RTL and both themes**: copy on the reading side, the box beside it; on a
-  phone the box becomes a band across the top. The scene reads its colors
-  from the `index.css` tokens and repaints when the theme changes.
+  phone the box becomes a band across the top, and the step being read is
+  judged by the space below the band rather than the middle of the screen.
 
 ## 5. ERP Integration
 
@@ -445,7 +464,7 @@ Filled in 2026-09-04 when implementation started, all in **TypeScript**:
 | Vite + React Router | Real URLs (`/deliveries/:id`) rather than the mockup's view-switching, because §4.4's dashboard has to deep-link into a specific package. |
 | Vitest (both sides) + supertest + React Testing Library | |
 | Postgres 16 in Docker Compose locally | Backend runs natively for now; containerizing it is a later step. |
-| three.js + `@react-three/fiber`, GSAP + `@gsap/react` | Entry page only (§4.5), each behind a lazy import so no work screen loads them. `@react-three/drei` was left out: everything the scene needs is a few lines of plain three. |
+| three.js + `@react-three/fiber` | Entry page only (§4.5), behind a lazy import so no work screen loads them. `@react-three/drei` was left out: everything the scene needs is a few lines of plain three. Motion on that page is CSS and the Web Animations API; GSAP was tried and removed (§11, 2026-12-02). |
 | `timestamptz` for datetime columns | A bare `timestamp` stores a wall-clock with no zone attached, so anything reading the DB directly (psql, a BI tool) can't tell it's UTC. Storage stays UTC; conversion to Israel time happens at display, via locale formatting rather than a hardcoded +3 — Israel is UTC+3 in summer but UTC+2 in winter. |
 
 **Code-level documentation** lives in `docs/` — `architecture.md` for module
@@ -1253,26 +1272,37 @@ changelog entries.
   are on screen beside the dialog — and addresses one person (שבחרת), matching
   the rest of the app.
 - 2026-12-02: **An entry page at `/welcome`, and `/` lands on it** (§4.5).
-  Asked for as a mint.security-style front door — 3D, scroll-driven, the
-  works — with the condition that the screens people work in all day must not
-  get slower for it. So the "wow" lives on one page and the work screens are
-  untouched: the page is a lazy route, its 3D scene a second lazy chunk, and
-  the main bundle's size and contents are what they were.
+  Asked for as a mint.security-style front door — 3D, scroll-driven, "the
+  whole thing" — with the condition that the screens people work in all day
+  must not get slower for it. So the "wow" lives on one page and the work
+  screens are untouched: the page, its CSS and its fonts are a lazy route, its
+  3D scene a second lazy chunk, and the main bundle is what it was.
 
-  The page tells the product flow in five scroll panels while a code-built
-  package beside them acts each step out. Scroll position drives the scene
-  through a ref rather than React state, so scrolling costs no re-renders.
-  Four new runtime dependencies came with it (three, `@react-three/fiber`,
-  gsap, `@gsap/react`); drei was not needed.
+  The first version (GSAP ScrollTrigger, a glowing wireframe cube on a dark
+  grid with a cyan glow, a pill label, a two-colour headline, a row of counts,
+  a pinned sentence lighting up word by word) was judged generic against the
+  reference once compared side by side: every one of those is the median AI
+  landing page, and none of them said anything about packages. A design study
+  measured the reference instead of describing it — one reveal of 100px over
+  1000ms on outQuart, one sticky scroll section, no WebGL at all — and found
+  its quality came from one owned metaphor, restraint and type, not from
+  motion code. The page was rebuilt to that before merging: the cube became a
+  kraft carton with blue tamper tape, a label and ink stamps (the physical
+  thing the app replaces), the tropes went, the type became Frank Ruhl Libre
+  and IBM Plex Sans Hebrew (self-hosted, OFL), and GSAP was removed in favour
+  of CSS and the Web Animations API — which also settled a licence question,
+  since GSAP's "Standard no charge" licence is not open source and the page
+  may be reused in a company app. Runtime dependencies added: three and
+  `@react-three/fiber`.
 
   The fallbacks are the part most likely to matter on company machines.
-  Reduced motion gets a still page with an SVG drawing of the scene, and so
+  Reduced motion gets a still page with an SVG drawing of the carton, and so
   does any browser without WebGL, or one whose GPU fails after the check. The
   probe runs only when its answer will be used, so a reduced-motion visitor
-  never creates a WebGL context. ScrollTrigger is registered inside the effect
-  rather than at import, because registering it reads `matchMedia`, which
-  jsdom — and so the test suite — does not have.
+  never creates a WebGL context. Leaving the page always returns the window to
+  the top: it is several screens tall, and the next screen would otherwise
+  open part-way down with its heading and filters above the fold.
 
-  The three.js chunk is about 930 kB (250 kB gzipped), over Vite's 500 kB
+  The three.js chunk is about 940 kB (250 kB gzipped), over Vite's 500 kB
   warning. The warning was left on rather than raised: it is the only thing
   that would notice the main bundle growing past it.

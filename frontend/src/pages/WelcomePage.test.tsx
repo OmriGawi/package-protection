@@ -48,14 +48,14 @@ function renderPage() {
 
 /** `hidden`: with motion allowed the stage is decorative and aria-hidden, the
  *  still picture included when it stands in for the scene. */
-const still = () => screen.getByRole("img", { name: /איור: חבילה/, hidden: true });
+const still = () => screen.getByRole("img", { name: /איור: קרטון חתום/, hidden: true });
 
 beforeEach(() => {
   vi.restoreAllMocks();
   scene.fail = false;
-  // ScrollTrigger measures by scrolling, which jsdom does not implement.
+  // Leaving the page scrolls to the top, which jsdom does not implement.
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-  // ScrollTrigger and the scene both lean on IntersectionObserver.
+  // The reveal and the scene both lean on IntersectionObserver.
   window.IntersectionObserver = vi.fn().mockImplementation(function () {
     return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
   }) as unknown as typeof IntersectionObserver;
@@ -71,14 +71,15 @@ describe("WelcomePage", () => {
     prefersReducedMotion(true);
     renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "יודעים אם החבילה נפתחה בדרך." })).toBeInTheDocument();
-    // The hero's pair and the closing role cards both route into the app.
+    expect(screen.getByRole("heading", { level: 1, name: "נחתם בתמונה. נבדק בתמונה." })).toBeInTheDocument();
+    // The header, the hero's pair and the closing role cards all route into the app.
     const deliveries = screen.getAllByRole("link", { name: /המשלוחים שלי/ });
-    const dashboard = screen.getAllByRole("link", { name: /לוח בקרה/ });
+    const dashboard = screen.getAllByRole("link", { name: /לוח (ה)?בקרה/ });
     expect(deliveries.length).toBeGreaterThanOrEqual(2);
     expect(dashboard.length).toBeGreaterThanOrEqual(2);
     for (const link of deliveries) expect(link).toHaveAttribute("href", "/deliveries");
     for (const link of dashboard) expect(link).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "לוח הבקרה למנהלים" })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "כניסה למערכת" })).toHaveAttribute("href", "/deliveries");
   });
 
@@ -107,9 +108,9 @@ describe("WelcomePage", () => {
 
     const steps = within(screen.getByRole("list", { name: "איך זה עובד" })).getAllByRole("heading", { level: 2 });
     expect(steps.map((step) => step.textContent)).toEqual([
-      "צילום לפני משלוח",
-      "שליחה",
-      "קבלה וצילום",
+      "צילום ביציאה",
+      "בדרך",
+      "צילום בהגעה",
       "תוצאת בדיקה",
       "סקירת מנהל",
     ]);
@@ -194,5 +195,30 @@ describe("WelcomePage", () => {
       // The rest of the page is unaffected by the scene failing.
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     });
+  });
+});
+
+describe("WelcomePage reveal", () => {
+  it("holds the copy back until it scrolls into view, then shows it", () => {
+    prefersReducedMotion(false);
+    webgl(false);
+    let reveal: IntersectionObserverCallback = () => {};
+    window.IntersectionObserver = vi.fn().mockImplementation(function (callback: IntersectionObserverCallback) {
+      reveal = callback;
+      return { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+    }) as unknown as typeof IntersectionObserver;
+    renderPage();
+
+    const lead = screen.getByText(/מצלמים כל חבילה ביציאה ובהגעה/);
+    expect(lead).toHaveAttribute("data-revealed", "false");
+
+    act(() => reveal([{ isIntersecting: true, target: lead } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+    expect(lead).toHaveAttribute("data-revealed", "true");
+  });
+
+  it("hides nothing with reduced motion", () => {
+    prefersReducedMotion(true);
+    const { container } = renderPage();
+    expect(container.querySelectorAll("[data-revealed]")).toHaveLength(0);
   });
 });
