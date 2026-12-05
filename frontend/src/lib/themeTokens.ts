@@ -25,7 +25,13 @@ export function useThemeTokens<Name extends string>(names: readonly Name[]): Rec
 
   useEffect(() => {
     const list = key.split(",") as Name[];
-    const refresh = () => setTokens(readTokens(list));
+    // Keep the same object when nothing changed: the 3D scene rebuilds every
+    // painted texture when this identity changes, and the first refresh runs
+    // straight after mount with exactly the values the initial state read.
+    const refresh = () => {
+      const next = readTokens(list);
+      setTokens((previous) => (list.every((name) => previous[name] === next[name]) ? previous : next));
+    };
     refresh();
 
     const observer = new MutationObserver(refresh);

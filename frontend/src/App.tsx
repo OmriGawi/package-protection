@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { AppHeader } from "./components/AppHeader";
 import { CreateDeliveryPage } from "./pages/CreateDeliveryPage";
@@ -25,9 +25,11 @@ export default function App() {
         <Route
           path="/welcome"
           element={
-            <Suspense fallback={<main id="main" aria-label="תוכן ראשי" aria-busy="true" />}>
-              <WelcomePage />
-            </Suspense>
+            <EntryPageBoundary>
+              <Suspense fallback={<main id="main" aria-label="תוכן ראשי" aria-busy="true" />}>
+                <WelcomePage />
+              </Suspense>
+            </EntryPageBoundary>
           }
         />
         <Route element={<AppShell />}>
@@ -54,4 +56,23 @@ function AppShell() {
       </main>
     </>
   );
+}
+
+/**
+ * `/` lands on a page that arrives as its own chunk, and a chunk can fail to
+ * arrive: a flaky network, a proxy, or a deploy that replaced the hashed file
+ * under an open tab. Without this the rejected import unmounts everything and
+ * the root URL is a blank page. With it, the visitor goes straight to the work
+ * screens, which is where `/` led before the entry page existed.
+ */
+class EntryPageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <Navigate to="/deliveries" replace /> : this.props.children;
+  }
 }
