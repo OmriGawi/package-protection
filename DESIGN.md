@@ -401,7 +401,9 @@ Constraints it is built to:
   three.js loads only on `/welcome`, and only when the scene will be shown.
   Motion is CSS and the Web Animations API; there is no animation library.
   Rendering stops while the canvas is off-screen and the device pixel ratio is
-  capped at 1.5.
+  capped at 1.5. If the page's own chunk fails to load (network, proxy, a
+  deploy replacing it under an open tab), the visitor is sent to
+  `/deliveries`, where `/` led before, rather than left on a blank page.
 - **RTL and both themes**: copy on the reading side, the box beside it; on a
   phone the box becomes a band across the top, and the step being read is
   judged by the space below the band rather than the middle of the screen.
