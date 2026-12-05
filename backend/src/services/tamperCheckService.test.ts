@@ -188,9 +188,16 @@ describe("reclaimExpiredChecks", () => {
   // check is — and enough of them would fill the window before reaching the row
   // a test just created, so the test would fail on somebody else's leftovers.
   // Retiring them first is also what the sweep would eventually do to them.
+  // Only rows the sweep could take — expired or missing lease. A live lease is
+  // a check another test file is running right now; retiring it makes that
+  // check's result write find nothing to update, and its package never settles.
   beforeAll(async () => {
+    const now = new Date();
     await prisma.tamperCheck.updateMany({
-      where: { status: "PENDING", requestedAt: { lt: new Date() } },
+      where: {
+        status: "PENDING",
+        OR: [{ leaseExpiresAt: { lt: now } }, { leaseExpiresAt: null }],
+      },
       data: {
         status: "INTERRUPTED",
         rawResponse: { error: "left behind by an earlier test run" },
