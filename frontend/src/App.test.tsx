@@ -14,9 +14,9 @@ beforeEach(() => {
   });
 });
 
-function renderApp() {
+function renderApp(url = "/deliveries") {
   return render(
-    <MemoryRouter initialEntries={["/deliveries"]}>
+    <MemoryRouter initialEntries={[url]}>
       <App />
     </MemoryRouter>
   );
@@ -35,14 +35,26 @@ describe("App shell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
   });
 
-  it("marks the page the header nav is on", async () => {
+  it("marks the page the rail is on", async () => {
     renderApp();
 
     const current = await screen.findByRole("link", { name: "המשלוחים שלי" });
-    // The sliding pill is measured from the DOM and never appears under jsdom,
-    // so the class is what says which link it would be sitting on.
     expect(current.className).toContain("is-active");
-    expect(screen.getByRole("link", { name: "לוח בקרה" }).className).not.toContain("is-active");
+    expect(current).toHaveAttribute("aria-current", "page");
+    const other = screen.getByRole("link", { name: "לוח בקרה" });
+    expect(other.className).not.toContain("is-active");
+    expect(other).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps the dashboard lit on a delivery opened from it", async () => {
+    // The back link on that page says "חזרה ללוח הבקרה"; a path-prefix match
+    // would light המשלוחים שלי beside it.
+    vi.spyOn(apiClient, "getDelivery").mockReturnValue(new Promise(() => {}));
+    renderApp("/deliveries/dlv_1?package=1&from=dashboard");
+
+    const dashboard = await screen.findByRole("link", { name: "לוח בקרה" });
+    expect(dashboard).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "המשלוחים שלי" })).not.toHaveAttribute("aria-current");
   });
 
   it("names the main landmark", async () => {

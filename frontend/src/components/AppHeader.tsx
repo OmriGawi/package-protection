@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { currentDestination } from "../lib/navigation";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -11,64 +11,50 @@ const NAV = [
   { to: "/dashboard", label: "לוח בקרה" },
 ];
 
-/** The Dock's falloff: what the pointer is on grows most, its neighbour grows a
- *  little, everything further away stays put. With two links only the first two
- *  steps are ever reached, but the rule is written for the row rather than for
- *  today's two items. */
-const SCALE_BY_DISTANCE = [1.12, 1.04];
-
-function scaleFor(index: number, focused: number | null): number {
-  if (focused === null) return 1;
-  return SCALE_BY_DISTANCE[Math.abs(index - focused)] ?? 1;
-}
-
+/**
+ * The rail: brand, the two destinations, and the theme switch. A dark field on
+ * the right edge of a light page, because the page reads from the right; on a
+ * phone it folds into a top bar with the destinations as a segmented pair.
+ */
 export function AppHeader() {
-  const [focused, setFocused] = useState<number | null>(null);
+  const location = useLocation();
+  const current = currentDestination(location.pathname, new URLSearchParams(location.search));
 
   return (
-    <header
-      className="sticky top-0 z-10"
-      style={{ background: "var(--surface-header)", backdropFilter: "blur(8px)", borderBottom: "1px solid var(--border)" }}
-    >
-      <div className="max-w-7xl mx-auto px-8 h-16 flex items-center gap-8">
-        <div className="flex items-center gap-2">
-          <Logo />
-          <span className="font-extrabold text-[15px]" style={{ color: "var(--brand)" }}>
-            Package Protection
-          </span>
+    <header className="rail">
+      <div className="rail-brand">
+        <Logo size={28} />
+        <div className="rail-brand-text">
+          <span className="rail-brand-name">Package Protection</span>
+          <span className="rail-brand-sub">מערכת להגנה על אריזות</span>
         </div>
+      </div>
 
-        {/* Dock behaviour: the item under the pointer swells and its neighbours
-            follow at a smaller scale, so the row reacts as a group rather than
-            one item lighting up alone. */}
-        <nav className="nav" onMouseLeave={() => setFocused(null)}>
-          {NAV.map((item, index) => {
-            const scale = scaleFor(index, focused);
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => (isActive ? "nav-link is-active" : "nav-link")}
-                // Per-item and computed from which item the pointer is on, so
-                // it cannot live in the stylesheet with the rest of the styling.
-                style={{ transform: `scale(${scale}) translateY(${scale > 1 ? -2 : 0}px)` }}
-                onMouseEnter={() => setFocused(index)}
-                // Keyboard focus swells the link too, or tabbing through the
-                // nav would move a highlight nothing else reflects.
-                onFocus={() => setFocused(index)}
-                onBlur={() => setFocused(null)}
-              >
-                {item.label}
-              </NavLink>
-            );
-          })}
-        </nav>
+      <nav className="rail-nav" aria-label="ניווט ראשי">
+        {/* Link rather than NavLink: NavLink decides "current" by path
+            prefix, which files a delivery opened from the dashboard under
+            המשלוחים שלי. aria-current follows the same answer as the look. */}
+        {NAV.map((item) => {
+          const active = current === item.to;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={active ? "page" : undefined}
+              className={active ? "nav-link is-active" : "nav-link"}
+            >
+              {/* Lit on the current page — the marker's yellow, the one place
+                  the rail uses it. */}
+              <span className="nav-link-mark" aria-hidden="true" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
 
-        {/* Pushed to the far end of the bar, away from navigation: it changes
-            how the app looks, not where you are. */}
-        <div className="mr-auto">
-          <ThemeToggle />
-        </div>
+      <div className="rail-foot">
+        <span className="rail-tagline">אבטחת אריזות מקצה לקצה</span>
+        <ThemeToggle />
       </div>
     </header>
   );

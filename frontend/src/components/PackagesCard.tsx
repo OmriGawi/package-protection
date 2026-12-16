@@ -3,6 +3,7 @@ import type { DraftPackage } from "../api/client";
 import { discardPhotosWarning } from "../lib/display";
 import { nextPackageLabel } from "../lib/packageLabels";
 import { usePhotoDraft } from "../lib/usePhotoDraft";
+import { BoxMarker } from "./Badge";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { PhotoDraftThumbs, PhotoDropzone } from "./PhotoPicker";
 
@@ -84,7 +85,7 @@ export function PackagesCard({
   }
 
   return (
-    <div className="card" style={{ padding: "26px 28px" }}>
+    <section className="mount mount-pad" aria-labelledby="packages-title">
       {pendingEdit && (
         <ConfirmDialog
           {...discardPhotosWarning(
@@ -101,99 +102,87 @@ export function PackagesCard({
           }}
         />
       )}
-      <div className="flex items-center justify-between mb-1">
-        <h2 className="text-[13.5px] font-bold">חבילות</h2>
-        <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-          {packages.length} חבילות נוספו
-        </span>
+      <div className="packages-head">
+        <h2 id="packages-title" className="mount-title">
+          חבילות
+        </h2>
+        <span className="packages-count">{packages.length} חבילות נוספו</span>
       </div>
 
       {!enabled && (
-        <p className="text-[12.5px] mt-1 mb-4" style={{ color: "var(--text-secondary)" }}>
+        <p className="hint packages-hint">
           אמתו את מספר האסמכתא כדי להתחיל להוסיף חבילות.
         </p>
       )}
       {enabled && packages.length > 0 && (
-        <p className="text-[11px] mt-1 mb-4" style={{ color: "var(--text-secondary)" }}>
+        <p className="hint packages-hint">
           לחצו על חבילה ברשימה כדי לערוך את התמונות שלה.
         </p>
       )}
 
-      <div className="mb-1" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {packages.map((pkg) => {
-          const isEditing = pkg.id === editingId;
-          return (
-            <div
-              key={pkg.id}
-              onClick={() => editPackage(pkg)}
-              className="flex items-center justify-between rounded-lg px-4 py-3 cursor-pointer"
-              style={{
-                border: `1px solid ${isEditing ? "var(--blue)" : "var(--border)"}`,
-                background: isEditing ? "var(--blue-soft)" : "transparent",
-              }}
-            >
-              <div>
-                <div className="font-semibold text-[13px]">
-                  חבילה {pkg.label}
-                  {isEditing ? " — בעריכה" : ""}
-                </div>
-                <div className="text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
-                  {pkg.photos.length} תמונות
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label={`מחיקת חבילה ${pkg.label}`}
-                onClick={(e) => removePackage(pkg, e)}
-                style={{ color: "var(--text-secondary)" }}
+      {packages.length > 0 && (
+        <div className="draft-list">
+          {packages.map((pkg) => {
+            const isEditing = pkg.id === editingId;
+            return (
+              <div
+                key={pkg.id}
+                onClick={() => editPackage(pkg)}
+                className={isEditing ? "draft-item is-editing" : "draft-item"}
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 6h18" />
-                  <path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                  <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                </svg>
-              </button>
-            </div>
-          );
-        })}
-      </div>
+                <BoxMarker label={pkg.label} hidden />
+                <div className="draft-item-text">
+                  <div className="draft-item-name">
+                    חבילה {pkg.label}
+                    {isEditing ? " — בעריכה" : ""}
+                  </div>
+                  <div className="draft-item-meta">{pkg.photos.length} תמונות</div>
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={`מחיקת חבילה ${pkg.label}`}
+                  onClick={(e) => removePackage(pkg, e)}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                  </svg>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-      <div style={{ borderTop: "1px solid var(--border)", marginTop: 18, paddingTop: 18 }}>
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[12.5px] font-semibold">{editingPackage ? "עריכת חבילה מספר" : "חבילה מספר"}</span>
-            <span
-              className="inline-flex items-center justify-center rounded-lg font-bold"
-              style={{ background: "var(--blue-soft)", color: "var(--blue)", width: 32, height: 32, fontSize: 13.5 }}
-            >
-              {currentLabel}
-            </span>
-            {!editingPackage && (
-              <span className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
-                — כתבו את המספר הזה על הקרטון
-              </span>
-            )}
+      <div className="next-box">
+        <div className="next-box-id">
+          {/* The number the employee copies onto the carton, at the size it
+              will be written there. */}
+          <BoxMarker label={currentLabel} large />
+          <div>
+            <div className="next-box-label">{editingPackage ? "עריכת חבילה מספר" : "חבילה מספר"}</div>
+            {!editingPackage && <div className="next-box-hint">כתבו את המספר הזה על הקרטון</div>}
           </div>
-          {editingPackage && (
-            <button type="button" onClick={cancelEdit} className="text-[12px] font-semibold" style={{ color: "var(--text-secondary)" }}>
-              ביטול עריכה
-            </button>
-          )}
         </div>
-
-        <label className="block text-[12.5px] font-semibold mb-2.5">
-          תמונות — {draft.valid.length} מתוך 4+ מינימום
-        </label>
-
-        <PhotoDropzone disabled={!enabled} onPick={draft.add} />
-        <PhotoDraftThumbs photos={draft.photos} onRemove={draft.remove} />
-
-        <div className="flex justify-end mt-5">
-          <button type="button" className="btn-primary" disabled={!canSavePackage} onClick={savePackage}>
-            {editingPackage ? "עדכון חבילה" : "שמירת חבילה והוספת הבאה"}
+        {editingPackage && (
+          <button type="button" onClick={cancelEdit} className="btn btn-quiet">
+            ביטול עריכה
           </button>
-        </div>
+        )}
       </div>
-    </div>
+
+      <div className="field-label">תמונות — {draft.valid.length} מתוך 4+ מינימום</div>
+
+      <PhotoDropzone disabled={!enabled} onPick={draft.add} />
+      <PhotoDraftThumbs photos={draft.photos} onRemove={draft.remove} />
+
+      <div className="actions-row actions-end">
+        <button type="button" className="btn btn-ink" disabled={!canSavePackage} onClick={savePackage}>
+          {editingPackage ? "עדכון חבילה" : "שמירת חבילה והוספת הבאה"}
+        </button>
+      </div>
+    </section>
   );
 }

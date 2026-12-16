@@ -1,10 +1,8 @@
-const WIDTH = 280;
-
 /** The search box used by both list screens (DESIGN.md §4.3, §4.4).
  *
  * Extracted rather than copied: the magnifier is absolutely positioned over
  * padding the input has to reserve, so the icon and that padding have to stay
- * in step — two copies drift. */
+ * in step — two copies drift. Both live in `.search` in index.css. */
 export function SearchField({
   value,
   onChange,
@@ -17,13 +15,12 @@ export function SearchField({
   placeholder?: string;
 }) {
   return (
-    <div style={{ position: "relative", width: WIDTH, maxWidth: "100%" }}>
+    <div className="search">
       <input
         className="field"
         // Not type="search": Chrome and Safari draw their own clear button
-        // inside the field, which lands on top of the magnifier below.
+        // inside the field, which lands on top of the magnifier.
         type="text"
-        style={{ paddingRight: 34 }}
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -35,25 +32,17 @@ export function SearchField({
         data-form-type="other"
       />
       <svg
-        width="15"
-        height="15"
+        className="search-icon"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--icon-muted)"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
         focusable="false"
-        // Without this a click on the icon — a natural target, it sits at the
-        // text-start edge — lands on the SVG and never focuses the field.
-        style={{
-          position: "absolute",
-          right: 11,
-          top: "50%",
-          transform: "translateY(-50%)",
-          pointerEvents: "none",
-        }}
       >
         <circle cx="11" cy="11" r="7" />
         <path d="M21 21l-4.3-4.3" />

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { createDelivery, type Direction, type DraftPackage } from "../api/client";
 import { DeliveryDetailsCard } from "../components/DeliveryDetailsCard";
 import { PackagesCard, type DraftState } from "../components/PackagesCard";
+import { BackArrow } from "../components/RowChevron";
 import { newSubmitKey } from "../lib/submitKey";
 
 export function CreateDeliveryPage() {
@@ -61,23 +62,19 @@ export function CreateDeliveryPage() {
 
   return (
     <>
-      <Link to="/deliveries" className="inline-flex items-center gap-1.5 text-sm font-semibold mb-5" style={{ color: "var(--blue)" }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 6l6 6-6 6" />
-        </svg>
+      <Link to="/deliveries" className="back-link">
+        <BackArrow />
         חזרה למשלוחים
       </Link>
 
-      <div className="mb-7">
-        <h1 className="text-2xl font-extrabold" style={{ color: "var(--brand)" }}>
-          משלוח חדש
-        </h1>
-        <p className="mt-1.5 text-sm" style={{ color: "var(--text-secondary)" }}>
-          מלאו את פרטי המשלוח והוסיפו את החבילות — הכל בעמוד אחד.
-        </p>
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">משלוח חדש</h1>
+          <p className="page-sub">מלאו את פרטי המשלוח והוסיפו את החבילות — הכל בעמוד אחד.</p>
+        </div>
       </div>
 
-      <div className="grid gap-6" style={{ gridTemplateColumns: "380px 1fr" }}>
+      <div className="create-grid">
         <DeliveryDetailsCard
           direction={direction}
           referenceNumber={referenceNumber}
@@ -86,7 +83,7 @@ export function CreateDeliveryPage() {
           onValidityChange={setReferenceValid}
         />
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div>
           <PackagesCard
             enabled={referenceValid}
             packages={packages}
@@ -94,12 +91,12 @@ export function CreateDeliveryPage() {
             onDraftChange={handleDraftChange}
           />
 
-          <div className="flex flex-col items-end gap-2">
-            <button type="button" className="btn-primary" disabled={!canSubmit} onClick={handleSubmit}>
+          <div className="submit-row">
+            <button type="button" className="btn btn-primary" disabled={!canSubmit} onClick={handleSubmit}>
               {submitting ? "שולח…" : "שליחת המשלוח"}
             </button>
             {draftState !== "none" && (
-              <p className="text-[12px] flex items-center gap-1.5" style={{ color: "var(--amber)" }}>
+              <p className="hint tone-amber">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 9v4" />
                   <path d="M12 17h.01" />
@@ -111,7 +108,7 @@ export function CreateDeliveryPage() {
               </p>
             )}
             {submitError && (
-              <p className="text-[12px]" style={{ color: "var(--red)" }}>
+              <p role="alert" className="hint tone-red">
                 {submitError}
               </p>
             )}

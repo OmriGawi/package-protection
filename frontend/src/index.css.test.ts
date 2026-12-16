@@ -10,13 +10,15 @@ import css from "./index.css?raw";
  * originals shipped between 2.6:1 and 4.1:1, and nothing catches that by eye.
  */
 const AA_NORMAL_TEXT = 4.5;
+/** WCAG 1.4.11: the edge of a control, or a focus ring, against what is next to it. */
+const AA_NON_TEXT = 3;
 
 // Comments first: a prose mention of "--surface:" inside one reads exactly
 // like a declaration to the parser below, and swallows the real one after it.
 const declarations = css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The three token blocks: the light default, and dark twice over — once for
- *  the system preference, once for the header toggle's explicit choice. */
+ *  the system preference, once for the rail toggle's explicit choice. */
 function block(selector: string): Record<string, string> {
   const start = declarations.indexOf(selector);
   if (start === -1) throw new Error(`no block for ${selector}`);
@@ -61,7 +63,7 @@ function contrast(foreground: string, background: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-const HUES = ["red", "green", "amber", "blue", "purple"];
+const HUES = ["red", "green", "amber", "blue", "purple", "gray"];
 
 describe.each(Object.entries(THEMES))("status colors — %s", (_theme, tokens) => {
   const surface = tokens.surface;
@@ -73,27 +75,55 @@ describe.each(Object.entries(THEMES))("status colors — %s", (_theme, tokens) =
     );
   });
 
-  it.each(HUES)("reads as plain text: --%s on a card", (hue) => {
-    expect(contrast(tokens[hue], surface)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+  // A hint or an error line sits on a mount, and on the grey card of the
+  // evidence panel under a package row.
+  it.each(HUES)("reads as plain text: --%s on a mount and on the grey card", (hue) => {
+    expect(contrast(tokens[hue], surface), "on --surface").toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    expect(contrast(tokens[hue], page), "on --bg").toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
   });
 
   it.each(HUES)("carries --on-accent: --%s as a filled background", (hue) => {
     expect(contrast(tokens["on-accent"], tokens[hue])).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
   });
+});
 
-  it("keeps the text colors readable, on the page and on a card", () => {
-    for (const name of ["text", "text-secondary", "brand", "wordmark", "wordmark-sub"]) {
-      expect(contrast(tokens[name], page), `--${name} on --bg`).toBeGreaterThanOrEqual(
-        AA_NORMAL_TEXT
-      );
-      expect(contrast(tokens[name], surface), `--${name} on --surface`).toBeGreaterThanOrEqual(
-        AA_NORMAL_TEXT
-      );
+describe.each(Object.entries(THEMES))("text and controls — %s", (_theme, tokens) => {
+  it("keeps the text colors readable on every ground", () => {
+    for (const name of ["text", "text-secondary"]) {
+      for (const ground of ["bg", "surface", "surface-sunken"]) {
+        expect(
+          contrast(tokens[name], tokens[ground]),
+          `--${name} on --${ground}`
+        ).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      }
     }
   });
 
-  it("keeps --on-brand readable on the brand fill", () => {
-    expect(contrast(tokens["on-brand"], tokens.brand)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+  it("keeps the rail's text readable, at rest and on the current page", () => {
+    for (const name of ["on-rail", "on-rail-muted"]) {
+      for (const ground of ["rail", "rail-raised"]) {
+        expect(
+          contrast(tokens[name], tokens[ground]),
+          `--${name} on --${ground}`
+        ).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      }
+    }
+  });
+
+  it("keeps a box number readable on its marker, live and quiet", () => {
+    expect(contrast(tokens["on-marker"], tokens.marker)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+    expect(contrast(tokens["on-marker-quiet"], tokens["marker-quiet"])).toBeGreaterThanOrEqual(
+      AA_NORMAL_TEXT
+    );
+  });
+
+  it("draws the focus ring and a field's edge where they can be seen", () => {
+    for (const ground of ["bg", "surface"]) {
+      expect(contrast(tokens.focus, tokens[ground]), `--focus on --${ground}`).toBeGreaterThanOrEqual(
+        AA_NON_TEXT
+      );
+    }
+    expect(contrast(tokens["border-field"], tokens.surface)).toBeGreaterThanOrEqual(AA_NON_TEXT);
   });
 });
 

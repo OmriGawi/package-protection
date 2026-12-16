@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { listDeliveries, type DeliveryPage, type DeliveryStatusKey } from "../api/client";
-import { Logo } from "../components/Logo";
+import { StatusBadge } from "../components/Badge";
 import { RowChevron } from "../components/RowChevron";
 import { SearchField } from "../components/SearchField";
 import { TableSkeleton } from "../components/TableSkeleton";
@@ -134,33 +134,20 @@ export function DeliveriesPage() {
 
   return (
     <>
-      <div className="flex flex-col items-center mb-12">
-        <Logo size="hero" />
-        <div className="text-center" style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 28, fontWeight: 800, color: "var(--wordmark)" }}>מערכת להגנה על אריזות</div>
-          <div style={{ fontSize: 14, fontWeight: 500, color: "var(--wordmark-sub)", marginTop: 6, letterSpacing: ".02em" }}>
-            אבטחת אריזות מקצה לקצה
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <h1 className="text-[26px] font-extrabold tracking-tight" style={{ color: "var(--brand)" }}>
-          המשלוחים שלי
-        </h1>
-        <button type="button" className="btn-primary" onClick={() => navigate("/deliveries/new")}>
+      <div className="page-head">
+        <h1 className="page-title">המשלוחים שלי</h1>
+        <button type="button" className="btn btn-primary" onClick={() => navigate("/deliveries/new")}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
           משלוח חדש
         </button>
       </div>
 
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-        <SearchField
-          value={searchInput}
-          onChange={setSearchInput}
-          label="חיפוש משלוחים"
-        />
+      <div className="toolbar">
+        <SearchField value={searchInput} onChange={setSearchInput} label="חיפוש משלוחים" />
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="chips">
           {STATUS_FILTERS.map((filter) => {
             const active = filter.key === "ALL" ? status === null : status === filter.key;
             return (
@@ -191,23 +178,19 @@ export function DeliveriesPage() {
         {result ? `נמצאו ${result.total} משלוחים` : ""}
       </p>
 
-      <div className="rounded-2xl shadow-sm overflow-hidden" data-surface style={{ border: "1px solid var(--border)" }}>
+      <div className="mount table-mount">
         {error ? (
-          <p role="alert" className="px-6 py-5 text-[13px]" style={{ color: "var(--red)" }}>
+          <p role="alert" className="alert tone-red">
             {error}
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="table-scroll">
+              <table className="data stack">
                 <thead>
-                  <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                  <tr>
                     {["מס' משלוח", "מס' הזמנה / תעודת משלוח", "חבילות", "סטטוס", "נוצר בתאריך"].map((heading) => (
-                      <th
-                        key={heading}
-                        className="cell-head text-right font-semibold text-[11.5px]"
-                        style={{ color: "var(--text-secondary)" }}
-                      >
+                      <th key={heading} className="cell-head">
                         {heading}
                       </th>
                     ))}
@@ -227,7 +210,7 @@ export function DeliveriesPage() {
                     // neither is "nothing matched" the same as having no
                     // deliveries at all.
                     <tr>
-                      <td colSpan={6} className="px-6 py-12 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                      <td colSpan={6} className="empty-cell">
                         {result.total > 0
                           ? "אין משלוחים בעמוד זה."
                           : isFiltered
@@ -236,60 +219,40 @@ export function DeliveriesPage() {
                       </td>
                     </tr>
                   )}
-                  {(result?.items ?? []).map((delivery) => {
-                    const badge = DELIVERY_STATUS_INFO[delivery.attentionStatus];
-                    return (
-                      <tr
-                        key={delivery.id}
-                        className={
-                          delivery.id === flashId
-                            ? "row-hover cursor-pointer row-flash"
-                            : "row-hover cursor-pointer"
-                        }
-                        style={{ borderTop: "1px solid var(--border)" }}
-                        onClick={() => navigate(`/deliveries/${delivery.id}`)}
-                      >
-                        {/* The row's onClick is a mouse convenience; this link is
-                            what makes the delivery reachable at all by keyboard
-                            and by a screen reader's list of links, and it is what
-                            makes middle-click open a second tab. stopPropagation
-                            keeps the row handler from navigating a second time
-                            on top of it. */}
-                        <td className="cell font-semibold">
-                          <Link
-                            to={`/deliveries/${delivery.id}`}
-                            className="row-link"
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            #{delivery.internalNumber}
-                          </Link>
-                        </td>
-                        <td
-                          className="cell"
-                          style={{ color: "var(--text-secondary)", direction: "ltr", textAlign: "right" }}
+                  {(result?.items ?? []).map((delivery) => (
+                    <tr
+                      key={delivery.id}
+                      className={delivery.id === flashId ? "row row-flash" : "row"}
+                      onClick={() => navigate(`/deliveries/${delivery.id}`)}
+                    >
+                      {/* The row's onClick is a mouse convenience; this link is
+                          what makes the delivery reachable at all by keyboard
+                          and by a screen reader's list of links, and it is what
+                          makes middle-click open a second tab. stopPropagation
+                          keeps the row handler from navigating a second time
+                          on top of it. */}
+                      <td className="cell cell-strong tabular c-title">
+                        <Link
+                          to={`/deliveries/${delivery.id}`}
+                          className="row-link"
+                          onClick={(event) => event.stopPropagation()}
                         >
-                          {delivery.referenceNumber}
-                        </td>
-                        <td className="cell" style={{ color: "var(--text-secondary)" }}>
-                          {delivery.packageCount}
-                        </td>
-                        <td className="cell">
-                          <span
-                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold"
-                            style={{ color: badge.color, background: badge.bg }}
-                          >
-                            {badge.text}
-                          </span>
-                        </td>
-                        <td className="cell" style={{ color: "var(--text-secondary)" }}>
-                          {formatDate(delivery.createdAt)}
-                        </td>
-                        <td className="cell text-left" style={{ color: "var(--text-secondary)" }}>
-                          <RowChevron />
-                        </td>
-                      </tr>
-                    );
-                  })}
+                          #{delivery.internalNumber}
+                        </Link>
+                      </td>
+                      <td className="cell cell-muted c-meta">
+                        <span dir="ltr">{delivery.referenceNumber}</span>
+                      </td>
+                      <td className="cell cell-muted tabular c-hide">{delivery.packageCount}</td>
+                      <td className="cell c-status">
+                        <StatusBadge info={DELIVERY_STATUS_INFO[delivery.attentionStatus]} />
+                      </td>
+                      <td className="cell cell-muted tabular c-action">{formatDate(delivery.createdAt)}</td>
+                      <td className="cell cell-chevron c-hide">
+                        <RowChevron />
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -298,30 +261,25 @@ export function DeliveriesPage() {
                 empty page of a non-empty result keeps its pager, since that is
                 the only way back to a page that has rows. */}
             {result && result.total > 0 && (
-              <div
-                className="flex items-center justify-between px-6 py-3.5"
-                style={{ borderTop: "1px solid var(--border)" }}
-              >
-                <span className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+              <div className="pager">
+                <span className="tabular">
                   {hasRows ? `מציג ${rangeStart}–${rangeEnd} מתוך ${result.total}` : `0 מתוך ${result.total}`}
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="pager-controls">
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
-                    style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
+                    className="btn btn-secondary btn-sm"
                     disabled={page <= 1}
                     onClick={() => updateParams({ page: String(page - 1) })}
                   >
                     הקודם
                   </button>
-                  <span className="text-[12.5px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+                  <span className="pager-page tabular">
                     עמוד {page} מתוך {pageCount}
                   </span>
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
-                    style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
+                    className="btn btn-secondary btn-sm"
                     disabled={page >= pageCount}
                     onClick={() => updateParams({ page: String(page + 1) })}
                   >

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   getDelivery,
@@ -7,31 +7,95 @@ import {
   type DeliveryDetail,
   type Package,
 } from "../api/client";
+import { BoxMarker, CheckingBadge, StatusBadge } from "../components/Badge";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ManagerReviewPanel } from "../components/ManagerReviewPanel";
 import { ReceivePhotosPanel } from "../components/ReceivePhotosPanel";
-import { RowChevron } from "../components/RowChevron";
+import { BackArrow, RowChevron } from "../components/RowChevron";
 import {
   DIRECTION_TEXT,
   WORKFLOW_TEXT,
   discardPhotosWarning,
   formatDate,
+  isResolved,
+  photoColumns,
   verdictInfo,
 } from "../lib/display";
+import { cameFromDashboard as openedFromDashboard } from "../lib/navigation";
 
-type Expansion = { label: number; mode: "view" | "upload" } | null;
+/** `develop` marks a panel the page opened by itself because a check just
+ *  resolved: its on-arrival photos develop in place as the verdict lands. */
+type Expansion = { label: number; mode: "view" | "upload"; develop?: boolean } | null;
 
 const POLL_INTERVAL_MS = 1000;
 
-function PhotoGrid({ images }: { images: Package["images"] }) {
+/**
+ * One mounted photo. It reports when its pixels have arrived, because the
+ * develop moment has to play on the photo, not on the empty mat before it: an
+ * on-arrival photo comes over the network uncached, and an animation started
+ * at insertion would be spent before the first pixel landed.
+ */
+function BoardPhoto({ image }: { image: Package["images"][number] }) {
+  const [loaded, setLoaded] = useState(false);
   return (
-    <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(6,1fr)", maxWidth: 520 }}>
-      {images.map((image) => (
-        <a key={image.id} className="thumb" href={imageUrl(image.id)} target="_blank" rel="noreferrer">
-          <img src={imageUrl(image.id)} alt={`תמונה ${image.sequence}`} />
-        </a>
-      ))}
-    </div>
+    <a className="thumb" href={imageUrl(image.id)} target="_blank" rel="noreferrer">
+      <img
+        src={imageUrl(image.id)}
+        alt={`תמונה ${image.sequence}`}
+        data-loaded={loaded || undefined}
+        onLoad={() => setLoaded(true)}
+      />
+      <span className="thumb-seq" aria-hidden="true">
+        {image.sequence}
+      </span>
+    </a>
+  );
+}
+
+/**
+ * One phase's photos, mounted as a board. The two boards sit side by side
+ * without claiming that photo N of one matches photo N of the other: how the
+ * tamper API pairs them is still open (DESIGN.md §9).
+ *
+ * `columns` comes from the panel, not from this board's own count: the two
+ * sets are there to be compared, so a print must be the same size on both
+ * boards even when one set has four photos and the other five.
+ */
+function PhotoBoard({
+  title,
+  images,
+  empty,
+  columns,
+  developing = false,
+}: {
+  title: string;
+  images: Package["images"];
+  empty: string;
+  columns: number;
+  developing?: boolean;
+}) {
+  return (
+    <section className={developing ? "board is-developing" : "board"}>
+      <div className="board-head">
+        {/* h2: the page's h1 is the delivery, and the package rows are table
+            rows rather than headings, so a board is the next level down. */}
+        <h2 className="board-title">{title}</h2>
+        {images.length > 0 && <span className="board-meta tabular">{images.length} תמונות</span>}
+      </div>
+      {images.length > 0 ? (
+        <div
+          className="photo-grid"
+          style={{ "--photo-columns": columns } as CSSProperties}
+        >
+          {images.map((image) => (
+            <BoardPhoto key={image.id} image={image} />
+          ))}
+        </div>
+      ) : (
+        <div className="board-empty">{empty}</div>
+      )}
+      <div className="scale-bar" aria-hidden="true" />
+    </section>
   );
 }
 
@@ -42,7 +106,7 @@ export function DeliveryPackagesPage() {
   // the panel open and Back still knows where it came from.
   const [params] = useSearchParams();
   const deepLinkedLabel = Number(params.get("package"));
-  const cameFromDashboard = params.get("from") === "dashboard";
+  const cameFromDashboard = openedFromDashboard(params);
 
   const [delivery, setDelivery] = useState<DeliveryDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +169,7 @@ export function DeliveryPackagesPage() {
           // Never steal an upload panel that has photos picked in it — a
           // background event must not bin work the employee is mid-way through.
           if (justResolved !== undefined && !uploadDirtyRef.current) {
-            setExpanded({ label: justResolved, mode: "view" });
+            setExpanded({ label: justResolved, mode: "view", develop: true });
           }
           previouslyChecking.current = stillChecking;
         })
@@ -166,207 +230,172 @@ export function DeliveryPackagesPage() {
           }}
         />
       )}
-      <Link
-        to={cameFromDashboard ? "/dashboard" : "/deliveries"}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold mb-5"
-        style={{ color: "var(--blue)" }}
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 6l6 6-6 6" />
-        </svg>
+      <Link to={cameFromDashboard ? "/dashboard" : "/deliveries"} className="back-link">
+        <BackArrow />
         {cameFromDashboard ? "חזרה ללוח הבקרה" : "חזרה למשלוחים"}
       </Link>
 
       {error && (
-        <p role="alert" className="text-[13px]" style={{ color: "var(--red)" }}>
+        <p role="alert" className="alert tone-red page-alert">
           {error}
         </p>
       )}
 
       {delivery && (
         <>
-          <div className="mb-6">
-            {/* The reference is Latin text on an RTL page: dir="ltr" keeps
-                "SHP-5125" in ERP order, and the explicit right alignment stops
-                the heading from starting at the left edge, away from every
-                other line on the page. Same pair as the reference cell in the
-                deliveries and dashboard tables. */}
-            <h1
-              className="text-2xl font-extrabold"
-              style={{ color: "var(--brand)", direction: "ltr", textAlign: "right" }}
-            >
-              {delivery.referenceNumber}
-            </h1>
-            <p className="mt-1.5 text-sm" style={{ color: "var(--text-secondary)" }}>
-              מס&apos; משלוח #{delivery.internalNumber} · {DIRECTION_TEXT[delivery.direction]} · נוצר ב-
-              {formatDate(delivery.createdAt)}
-            </p>
+          <div className="page-head">
+            <div>
+              {/* The internal number is the headline: it is what is written on
+                  the boxes and what the employee knows the delivery by. The ERP
+                  reference is Latin text inside an RTL line; dir="ltr" isolates
+                  it, so "SHP-5125" keeps ERP order while the line around it
+                  still starts at the right like every other line. */}
+              <h1 className="page-title tabular">משלוח #{delivery.internalNumber}</h1>
+              <p className="page-sub">
+                <span dir="ltr" className="page-sub-ref">
+                  {delivery.referenceNumber}
+                </span>{" "}
+                · {DIRECTION_TEXT[delivery.direction]} · נוצר ב-{formatDate(delivery.createdAt)}
+              </p>
+            </div>
           </div>
 
-          <div className="rounded-2xl shadow-sm overflow-hidden" data-surface style={{ border: "1px solid var(--border)" }}>
-            {/* The card clips what overflows it, so without this the columns
-                narrow out of reach instead of scrolling. Same wrapper the
-                deliveries and dashboard tables have. */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-              <thead>
-                <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                  {["חבילה", "סטטוס תהליך", "תוצאה"].map((heading) => (
-                    <th key={heading} className="cell-head text-right font-semibold text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
-                      {heading}
-                    </th>
-                  ))}
-                  {/* Action button, then the row chevron. Both headerless —
-                      neither cell holds a column of data to name. */}
-                  <th className="cell-head" />
-                  <th className="cell-head" />
-                </tr>
-              </thead>
-              <tbody>
-                {delivery.packages.map((pkg) => {
-                  const badge = verdictInfo(pkg);
-                  const isExpanded = expanded?.label === pkg.label;
-                  const preShip = pkg.images.filter((image) => image.phase === "PRE_SHIP");
-                  const postReceive = pkg.images.filter((image) => image.phase === "POST_RECEIVE");
+          <div className="mount table-mount">
+            {/* The mount clips what overflows it, so without this the columns
+                narrow out of reach instead of scrolling. */}
+            <div className="table-scroll">
+              <table className="data stack">
+                <thead>
+                  <tr>
+                    {["חבילה", "סטטוס תהליך", "תוצאה"].map((heading) => (
+                      <th key={heading} className="cell-head">
+                        {heading}
+                      </th>
+                    ))}
+                    {/* Action button, then the row chevron. Both headerless —
+                        neither cell holds a column of data to name. */}
+                    <th className="cell-head" />
+                    <th className="cell-head" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {delivery.packages.map((pkg) => {
+                    const isExpanded = expanded?.label === pkg.label;
+                    const preShip = pkg.images.filter((image) => image.phase === "PRE_SHIP");
+                    const postReceive = pkg.images.filter((image) => image.phase === "POST_RECEIVE");
+                    // One count for both boards, so a print is the same size on each.
+                    const photoGridColumns = photoColumns(Math.max(preShip.length, postReceive.length));
 
-                  return [
-                    <tr
-                      key={pkg.id}
-                      className="row-hover cursor-pointer"
-                      style={{ borderBottom: isExpanded ? "none" : "1px solid var(--border)" }}
-                      onClick={() => toggleView(pkg.label)}
-                    >
-                      {/* This row expands a panel rather than navigating, so the
-                          control is a button and not a link. aria-expanded is
-                          what tells a screen reader the panel below belongs to
-                          it; the row's own onClick stays for the mouse. */}
-                      <td className="cell font-semibold">
-                        <button
-                          type="button"
-                          className="row-link"
-                          aria-expanded={isExpanded}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            toggleView(pkg.label);
-                          }}
-                        >
-                          חבילה {pkg.label}
-                        </button>
-                      </td>
-                      <td className="cell" style={{ color: "var(--text-secondary)" }}>
-                        {WORKFLOW_TEXT[pkg.workflowStatus]}
-                      </td>
-                      <td className="cell">
-                        {pkg.workflowStatus === "CHECKING" ? (
-                          <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold"
-                            style={{ color: "var(--blue)", background: "var(--blue-soft)" }}
-                          >
-                            <span
-                              className="inline-block w-2.5 h-2.5 rounded-full"
-                              style={{ border: "2px solid var(--surface)", borderTopColor: "var(--blue)", animation: "spin .7s linear infinite" }}
-                            />
-                            מבצע בדיקה…
-                          </span>
-                        ) : (
-                          <span
-                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold"
-                            style={{ color: badge.color, background: badge.bg }}
-                          >
-                            {badge.text}
-                          </span>
-                        )}
-                      </td>
-                      <td className="cell text-left">
-                        {pkg.workflowStatus === "SHIPPED" && (
-                          <button
-                            type="button"
-                            className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold"
-                            style={{ border: "1px solid var(--border-field)", color: "var(--text)" }}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              setExpanded({ label: pkg.label, mode: "upload" });
-                            }}
-                          >
-                            העלאת תמונות קבלה
-                          </button>
-                        )}
-                        {pkg.workflowStatus === "CHECK_FAILED" && (
-                          <button
-                            type="button"
-                            className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35"
-                            style={{ border: "1px solid var(--purple)", color: "var(--purple)" }}
-                            disabled={retrying === pkg.id}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              retry(pkg);
-                            }}
-                          >
-                            ניסיון חוזר
-                          </button>
-                        )}
-                      </td>
-                      <td className="cell text-left" style={{ color: "var(--text-secondary)" }}>
-                        <RowChevron />
-                      </td>
-                    </tr>,
-
-                    isExpanded && (
-                      <tr
-                        key={`${pkg.id}-panel`}
-                        style={{ borderBottom: "1px solid var(--border)", background: "var(--surface-sunken)" }}
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <td colSpan={5} className="px-6 py-5">
-                          {expanded?.mode === "upload" ? (
-                            <ReceivePhotosPanel
-                              packageId={pkg.id}
-                              label={pkg.label}
-                              onPickedCountChange={setPickedCount}
-                              onSubmitted={() => {
-                                setExpanded(null);
-                                load().catch(() => setError("טעינת המשלוח נכשלה"));
+                    return [
+                      <tr key={pkg.id} className="row" onClick={() => toggleView(pkg.label)}>
+                        {/* This row expands a panel rather than navigating, so
+                            the control is a button and not a link. aria-expanded
+                            is what tells a screen reader the panel below belongs
+                            to it; the row's own onClick stays for the mouse. */}
+                        <td className="cell cell-strong c-title">
+                          <span className="cell-label">
+                            <BoxMarker label={pkg.label} quiet={isResolved(pkg)} hidden />
+                            <button
+                              type="button"
+                              className="row-link"
+                              aria-expanded={isExpanded}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                toggleView(pkg.label);
                               }}
-                              onCancel={() => setExpanded(null)}
-                            />
+                            >
+                              חבילה {pkg.label}
+                            </button>
+                          </span>
+                        </td>
+                        <td className="cell cell-muted c-meta">{WORKFLOW_TEXT[pkg.workflowStatus]}</td>
+                        <td className="cell c-status">
+                          {pkg.workflowStatus === "CHECKING" ? (
+                            <CheckingBadge />
                           ) : (
-                            <>
-                              <div className="text-[12px] font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
-                                תמונות לפני משלוח
-                              </div>
-                              {preShip.length > 0 ? (
-                                <PhotoGrid images={preShip} />
-                              ) : (
-                                <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                                  אין תמונות
-                                </div>
-                              )}
-
-                              <div className="text-[12px] font-semibold mt-5 mb-2" style={{ color: "var(--text-secondary)" }}>
-                                תמונות בקבלה
-                              </div>
-                              {postReceive.length > 0 ? (
-                                <PhotoGrid images={postReceive} />
-                              ) : (
-                                <div className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                                  טרם הועלו תמונות קבלה
-                                </div>
-                              )}
-
-                              <ManagerReviewPanel
-                                pkg={pkg}
-                                onReviewed={() =>
-                                  load().catch(() => setError("טעינת המשלוח נכשלה"))
-                                }
-                              />
-                            </>
+                            <StatusBadge info={verdictInfo(pkg)} />
                           )}
                         </td>
-                      </tr>
-                    ),
-                  ];
-                })}
-              </tbody>
+                        <td className="cell cell-end c-action">
+                          {pkg.workflowStatus === "SHIPPED" && (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setExpanded({ label: pkg.label, mode: "upload" });
+                              }}
+                            >
+                              העלאת תמונות קבלה
+                            </button>
+                          )}
+                          {pkg.workflowStatus === "CHECK_FAILED" && (
+                            <button
+                              type="button"
+                              className="btn btn-tone tone-purple btn-sm"
+                              disabled={retrying === pkg.id}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                retry(pkg);
+                              }}
+                            >
+                              ניסיון חוזר
+                            </button>
+                          )}
+                        </td>
+                        <td className="cell cell-chevron c-hide">
+                          <RowChevron />
+                        </td>
+                      </tr>,
+
+                      isExpanded && (
+                        <tr key={`${pkg.id}-panel`} onClick={(event) => event.stopPropagation()}>
+                          <td colSpan={5} className="panel-cell">
+                            <div className="evidence">
+                              {expanded?.mode === "upload" ? (
+                                <ReceivePhotosPanel
+                                  packageId={pkg.id}
+                                  label={pkg.label}
+                                  onPickedCountChange={setPickedCount}
+                                  onSubmitted={() => {
+                                    setExpanded(null);
+                                    load().catch(() => setError("טעינת המשלוח נכשלה"));
+                                  }}
+                                  onCancel={() => setExpanded(null)}
+                                />
+                              ) : (
+                                <>
+                                  <div className="boards">
+                                    <PhotoBoard
+                                      title="תמונות לפני משלוח"
+                                      images={preShip}
+                                      empty="אין תמונות"
+                                      columns={photoGridColumns}
+                                    />
+                                    <PhotoBoard
+                                      title="תמונות בקבלה"
+                                      images={postReceive}
+                                      empty="טרם הועלו תמונות קבלה"
+                                      columns={photoGridColumns}
+                                      developing={Boolean(expanded?.develop)}
+                                    />
+                                  </div>
+
+                                  <ManagerReviewPanel
+                                    pkg={pkg}
+                                    onReviewed={() =>
+                                      load().catch(() => setError("טעינת המשלוח נכשלה"))
+                                    }
+                                  />
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ),
+                    ];
+                  })}
+                </tbody>
               </table>
             </div>
           </div>

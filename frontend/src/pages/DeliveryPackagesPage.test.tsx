@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,15 +58,19 @@ const imageFiles = (count: number) =>
   Array.from({ length: count }, (_, i) => new File(["x"], `r-${i}.png`, { type: "image/png" }));
 
 describe("DeliveryPackagesPage", () => {
-  it("keeps the reference heading on the right of the RTL page", async () => {
+  it("heads the page with the internal number and isolates the ERP reference", async () => {
     vi.spyOn(apiClient, "getDelivery").mockResolvedValue(delivery([pkg()]));
 
     renderPage();
 
-    // dir=ltr alone resolves text-align: start to the left on an RTL page,
-    // which put the reference at the opposite edge from every other line.
-    const heading = await screen.findByRole("heading", { name: "SHP-84213" });
-    expect(heading).toHaveStyle({ direction: "ltr", textAlign: "right" });
+    // The internal number is what is written on the boxes, so it is the
+    // headline. The reference rides inline in the RTL line under it — not as a
+    // block of its own, where dir=ltr would resolve text-align: start to the
+    // left edge, opposite every other line.
+    expect(await screen.findByRole("heading", { name: "משלוח #7" })).toBeInTheDocument();
+    const reference = screen.getByText("SHP-84213");
+    expect(reference).toHaveAttribute("dir", "ltr");
+    expect(reference.tagName).toBe("SPAN");
   });
 
   it("offers the receive-photos action only for a shipped package", async () => {
@@ -177,6 +181,16 @@ describe("DeliveryPackagesPage", () => {
 
     // The panel opens itself, so the verdict and its evidence arrive together.
     await waitFor(() => expect(screen.getByText("תמונות בקבלה")).toBeInTheDocument());
+
+    // The arrival photos develop as it opens — from the moment each photo has
+    // loaded, not from insertion, or a slow network spends the effect on an
+    // empty mat.
+    const arrival = screen.getByRole("heading", { name: "תמונות בקבלה" }).closest("section")!;
+    expect(arrival).toHaveClass("is-developing");
+    const photo = within(arrival).getByRole("img");
+    expect(photo).not.toHaveAttribute("data-loaded");
+    fireEvent.load(photo);
+    expect(photo).toHaveAttribute("data-loaded");
 
     // Polling stops once nothing is in flight.
     const callsAfterResolve = getDelivery.mock.calls.length;
@@ -291,6 +305,44 @@ describe("DeliveryPackagesPage", () => {
     await waitFor(() => expect(screen.getByText("תמונות לפני משלוח")).toBeInTheDocument());
     const panels = screen.getAllByText("תמונות לפני משלוח");
     expect(panels).toHaveLength(1);
+    // Nothing resolved while the page was open, so nothing develops.
+    expect(screen.getByRole("heading", { name: "תמונות בקבלה" }).closest("section")).not.toHaveClass(
+      "is-developing"
+    );
+  });
+
+  it("mounts both photo sets at one print size, even when the counts differ", async () => {
+    // Four before, five after: on their own, those would lay out four across
+    // and three across, so the same box would be photographed at two sizes in
+    // the one view built for comparing them.
+    const shots = (phase: "PRE_SHIP" | "POST_RECEIVE", count: number) =>
+      Array.from({ length: count }, (_, i) => ({ id: `${phase}-${i}`, phase, sequence: i + 1 }));
+    vi.spyOn(apiClient, "getDelivery").mockResolvedValue(
+      delivery([
+        pkg({
+          workflowStatus: "RECEIVED",
+          verdict: "INTACT",
+          images: [...shots("PRE_SHIP", 4), ...shots("POST_RECEIVE", 5)],
+        }),
+      ])
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/deliveries/d1?package=1"]}>
+        <Routes>
+          <Route path="/deliveries/:id" element={<DeliveryPackagesPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const before = await screen.findByRole("heading", { name: "תמונות לפני משלוח" });
+    const after = screen.getByRole("heading", { name: "תמונות בקבלה" });
+    const columnsOf = (heading: HTMLElement) =>
+      (heading.closest("section")!.querySelector(".photo-grid") as HTMLElement).style.getPropertyValue(
+        "--photo-columns"
+      );
+    expect(columnsOf(before)).toBe(columnsOf(after));
+    expect(columnsOf(before)).toBe("3");
   });
 
   it("sends Back where the visit came from", async () => {

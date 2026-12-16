@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { listPackages, type PackageFilterKey, type PackagePage } from "../api/client";
+import { BoxMarker, StatusBadge } from "../components/Badge";
 import { RowChevron } from "../components/RowChevron";
 import { SearchField } from "../components/SearchField";
 import { TableSkeleton } from "../components/TableSkeleton";
-import { DIRECTION_TEXT, PACKAGE_FILTERS, verdictInfo, verdictSourceText } from "../lib/display";
+import {
+  DIRECTION_TEXT,
+  PACKAGE_FILTERS,
+  isResolved,
+  verdictInfo,
+  verdictSourceText,
+  type Tone,
+} from "../lib/display";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -19,16 +27,18 @@ function isFilterKey(value: string): value is PackageFilterKey {
   return FILTER_KEYS.includes(value as PackageFilterKey);
 }
 
-/** The five cards (DESIGN.md §4.4.1). Colors carry the same meanings they do
- *  in a verdict badge, so "failed" is purple: an operational hiccup, not
- *  evidence of tampering. */
+/** The five cards (DESIGN.md §4.4.1). Each one's swatch carries the same hue a
+ *  verdict badge does, so "failed" is purple: an operational hiccup, not
+ *  evidence of tampering. The total has no hue of its own. */
 const CARDS = [
-  { key: "total", label: "סה״כ חבילות", color: "var(--text)", filter: null },
-  { key: "opened", label: "נפתחו", color: "var(--red)", filter: "OPENED" },
-  { key: "inconclusive", label: "דורשות בדיקה", color: "var(--amber)", filter: "INCONCLUSIVE" },
-  { key: "pending", label: "ממתינות", color: "var(--text)", filter: "PENDING" },
-  { key: "checkFailed", label: "שגיאת בדיקה", color: "var(--purple)", filter: "CHECK_FAILED" },
-] as const satisfies readonly { key: string; label: string; color: string; filter: PackageFilterKey | null }[];
+  { key: "total", label: "סה״כ חבילות", tone: null, filter: null },
+  { key: "opened", label: "נפתחו", tone: "red", filter: "OPENED" },
+  { key: "inconclusive", label: "דורשות בדיקה", tone: "amber", filter: "INCONCLUSIVE" },
+  { key: "pending", label: "ממתינות", tone: "gray", filter: "PENDING" },
+  { key: "checkFailed", label: "שגיאת בדיקה", tone: "purple", filter: "CHECK_FAILED" },
+] as const satisfies readonly { key: string; label: string; tone: Tone | null; filter: PackageFilterKey | null }[];
+
+const COLUMNS = ["חבילה", "מס' משלוח", "מס' הזמנה / תעודת משלוח", "כיוון", "תוצאה", "מקור"];
 
 /**
  * The Inventory Manager's dashboard (DESIGN.md §4.4).
@@ -113,10 +123,9 @@ export function DashboardPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <h1 className="text-[26px] font-extrabold tracking-tight" style={{ color: "var(--brand)" }}>
-          לוח בקרה
-        </h1>
+      <div className="page-head">
+        <h1 className="page-title">לוח בקרה</h1>
+        <SearchField value={searchInput} onChange={setSearchInput} label="חיפוש חבילות" />
       </div>
 
       {/* Each card sets the filter it counts — a manager reading "12 opened"
@@ -124,7 +133,7 @@ export function DashboardPage() {
           The counts themselves stay global (§4.4.1): they describe the
           operation, not the filtered page, so clicking one never changes the
           number on it. */}
-      <div className="grid gap-3 mb-6" style={{ gridTemplateColumns: "repeat(5, minmax(0, 1fr))" }}>
+      <div className="stats">
         {CARDS.map((card) => {
           const active = card.filter === null ? filter === null : filter === card.filter;
           return (
@@ -134,24 +143,18 @@ export function DashboardPage() {
               // Same state the matching chip carries, read off the same URL
               // param, so the two rows cannot disagree about what is selected.
               aria-pressed={active}
-              className="card stat-card"
+              className={card.tone ? `stat tone-${card.tone}` : "stat"}
               onClick={() => updateParams({ filter: card.filter, page: null })}
             >
-              <span className="text-[11.5px]" style={{ color: card.color }}>
-                {card.label}
-              </span>
-              <span className="text-[22px] font-extrabold mt-1 block" style={{ color: card.color }}>
-                {result ? result.stats[card.key] : "—"}
-              </span>
+              <span className="stat-label">{card.label}</span>
+              <span className="stat-num">{result ? result.stats[card.key] : "—"}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-        <SearchField value={searchInput} onChange={setSearchInput} label="חיפוש חבילות" />
-
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="toolbar">
+        <div className="chips">
           {PACKAGE_FILTERS.map((chip) => {
             const active = chip.key === "ALL" ? filter === null : filter === chip.key;
             return (
@@ -182,28 +185,22 @@ export function DashboardPage() {
         {result ? `נמצאו ${result.total} חבילות` : ""}
       </p>
 
-      <div className="rounded-2xl shadow-sm overflow-hidden" data-surface style={{ border: "1px solid var(--border)" }}>
+      <div className="mount table-mount">
         {error ? (
-          <p role="alert" className="px-6 py-5 text-[13px]" style={{ color: "var(--red)" }}>
+          <p role="alert" className="alert tone-red">
             {error}
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="table-scroll">
+              <table className="data stack">
                 <thead>
-                  <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                    {["מס' משלוח", "מס' הזמנה / תעודת משלוח", "כיוון", "חבילה", "תוצאה", "מקור"].map(
-                      (heading) => (
-                        <th
-                          key={heading}
-                          className="cell-head text-right font-semibold text-[11.5px]"
-                          style={{ color: "var(--text-secondary)" }}
-                        >
-                          {heading}
-                        </th>
-                      )
-                    )}
+                  <tr>
+                    {COLUMNS.map((heading) => (
+                      <th key={heading} className="cell-head">
+                        {heading}
+                      </th>
+                    ))}
                     {/* Review action, then the row chevron — neither names a
                         column of data. */}
                     <th className="cell-head" />
@@ -217,24 +214,29 @@ export function DashboardPage() {
                   {!result && <TableSkeleton columns={8} />}
                   {result && result.items.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="px-6 py-12 text-center text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                      <td colSpan={8} className="empty-cell">
                         {result.total > 0 ? "אין חבילות בעמוד זה." : "לא נמצאו חבילות תואמות."}
                       </td>
                     </tr>
                   )}
                   {(result?.items ?? []).map((row) => {
-                    const badge = verdictInfo(row);
+                    const resolved = isResolved(row);
                     return (
                       <tr
                         key={row.packageId}
-                        className="row-hover cursor-pointer"
-                        style={{ borderTop: "1px solid var(--border)" }}
+                        className={resolved ? "row is-resolved" : "row"}
                         onClick={() => openEvidence(row.deliveryId, row.label)}
                       >
+                        {/* The box number leads, as the marker it is in the
+                            photos; it steps back once nothing is left to
+                            decide about the package. */}
+                        <td className="cell c-lead">
+                          <BoxMarker label={row.label} quiet={resolved} />
+                        </td>
                         {/* Same pair as the deliveries table: the row click is
                             for the mouse, the link is what keyboard and screen
                             reader users actually reach. */}
-                        <td className="cell font-semibold">
+                        <td className="cell cell-strong tabular c-title">
                           <Link
                             to={evidencePath(row.deliveryId, row.label)}
                             className="row-link"
@@ -243,23 +245,12 @@ export function DashboardPage() {
                             #{row.deliveryInternalNumber}
                           </Link>
                         </td>
-                        <td
-                          className="cell"
-                          style={{ color: "var(--text-secondary)", direction: "ltr", textAlign: "right" }}
-                        >
-                          {row.deliveryReference}
+                        <td className="cell cell-muted c-meta">
+                          <span dir="ltr">{row.deliveryReference}</span>
                         </td>
-                        <td className="cell" style={{ color: "var(--text-secondary)" }}>
-                          {DIRECTION_TEXT[row.direction]}
-                        </td>
-                        <td className="cell font-semibold">{row.label}</td>
-                        <td className="cell">
-                          <span
-                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11.5px] font-semibold"
-                            style={{ color: badge.color, background: badge.bg }}
-                          >
-                            {badge.text}
-                          </span>
+                        <td className="cell cell-muted c-hide">{DIRECTION_TEXT[row.direction]}</td>
+                        <td className="cell c-status">
+                          <StatusBadge info={verdictInfo(row)} />
                           {/* A package that has burned several calls is a
                               different problem from one that failed once, and
                               nothing else in the row says so. Shown from the
@@ -270,26 +261,18 @@ export function DashboardPage() {
                               would sit beside a green badge saying the
                               opposite. */}
                           {row.workflowStatus === "CHECK_FAILED" && row.failedAttempts > 1 && (
-                            <span
-                              className="mr-2 text-[11.5px] font-semibold"
-                              style={{ color: "var(--text-secondary)" }}
-                            >
-                              {row.failedAttempts} ניסיונות
-                            </span>
+                            <span className="cell-note">{row.failedAttempts} ניסיונות</span>
                           )}
                         </td>
-                        <td className="cell text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-                          {verdictSourceText(row)}
-                        </td>
-                        <td className="cell text-left">
+                        <td className="cell cell-muted c-hide">{verdictSourceText(row)}</td>
+                        <td className="cell cell-end c-action">
                           {/* Only where a human can still change the verdict
                               (§4.4.4). Same destination as the row — the button
                               marks which rows are waiting on a decision. */}
                           {row.needsManagerReview && (
                             <button
                               type="button"
-                              className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold"
-                              style={{ border: "1px solid var(--brand)", color: "var(--brand)" }}
+                              className="btn btn-primary btn-sm"
                               onClick={(event) => {
                                 event.stopPropagation();
                                 openEvidence(row.deliveryId, row.label);
@@ -299,7 +282,7 @@ export function DashboardPage() {
                             </button>
                           )}
                         </td>
-                        <td className="cell text-left" style={{ color: "var(--text-secondary)" }}>
+                        <td className="cell cell-chevron c-hide">
                           <RowChevron />
                         </td>
                       </tr>
@@ -310,30 +293,25 @@ export function DashboardPage() {
             </div>
 
             {result && result.total > 0 && (
-              <div
-                className="flex items-center justify-between px-6 py-3.5"
-                style={{ borderTop: "1px solid var(--border)" }}
-              >
-                <span className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
+              <div className="pager">
+                <span className="tabular">
                   {hasRows ? `מציג ${rangeStart}–${rangeEnd} מתוך ${result.total}` : `0 מתוך ${result.total}`}
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="pager-controls">
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
-                    style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
+                    className="btn btn-secondary btn-sm"
                     disabled={page <= 1}
                     onClick={() => updateParams({ page: String(page - 1) })}
                   >
                     הקודם
                   </button>
-                  <span className="text-[12.5px] font-semibold" style={{ color: "var(--text-secondary)" }}>
+                  <span className="pager-page tabular">
                     עמוד {page} מתוך {pageCount}
                   </span>
                   <button
                     type="button"
-                    className="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
-                    style={{ border: "1px solid var(--border-field)", color: "var(--text)", background: "var(--surface)" }}
+                    className="btn btn-secondary btn-sm"
                     disabled={page >= pageCount}
                     onClick={() => updateParams({ page: String(page + 1) })}
                   >

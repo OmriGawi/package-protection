@@ -28,15 +28,13 @@ export function ManagerReviewPanel({
   // confirmation that disappears on the next load.
   if (pkg.verdictSource === "MANUAL") {
     return (
-      <div className="mt-5 rounded-lg px-4 py-3" style={{ background: "var(--surface-sunken)", border: "1px solid var(--border)" }}>
-        <div className="text-[12px] font-semibold mb-1">
+      <div className="review">
+        <div className="review-title">
           נבדק ידנית · {pkg.verdict === "OPENED" ? "אושר כנפתחה" : "אושר כתקינה"}
         </div>
-        <div className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-          {pkg.overrideNote}
-        </div>
+        <p className="review-record-note">{pkg.overrideNote}</p>
         {pkg.overriddenAt && (
-          <div className="text-[11px] mt-1.5" style={{ color: "var(--text-secondary)" }}>
+          <div className="review-record-meta">
             {pkg.verdictOverriddenBy} · {formatDate(pkg.overriddenAt)}
           </div>
         )}
@@ -71,51 +69,44 @@ export function ManagerReviewPanel({
   }
 
   return (
-    <div className="mt-5 rounded-lg px-4 py-4" style={{ background: "var(--surface-sunken)", border: "1px solid var(--border)" }}>
-      <div className="text-[12.5px] font-semibold mb-1">בדיקה ידנית</div>
-      <p className="text-[11.5px] mb-3" style={{ color: "var(--text-secondary)" }}>
-        מה נמצא בבדיקה הפיזית? ההערה נשמרת לצמיתות לצד התמונות.
-      </p>
+    <div className="review">
+      <div className="review-title">בדיקה ידנית</div>
+      <p className="review-help">מה נמצא בבדיקה הפיזית? ההערה נשמרת לצמיתות לצד התמונות.</p>
 
-      <textarea
-        className="field"
-        rows={2}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
-        aria-label="הערת בדיקה"
-        placeholder="לדוגמה: הקרטון נבדק במחסן, הסרט מקורי ואין סימני פתיחה"
-        style={{ resize: "vertical", maxWidth: 520 }}
-      />
+      <div className="review-body">
+        <textarea
+          className="field"
+          rows={2}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          aria-label="הערת בדיקה"
+          placeholder="לדוגמה: הקרטון נבדק במחסן, הסרט מקורי ואין סימני פתיחה"
+        />
 
-      <div className="flex items-center gap-3 mt-3 flex-wrap">
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
-          style={{ border: "1px solid var(--green)", color: "var(--green)" }}
-          disabled={!note.trim() || submitting !== null}
-          onClick={() => submit("INTACT")}
-        >
-          {submitting === "INTACT" ? "שומר…" : "אישור כתקינה"}
-        </button>
-        <button
-          type="button"
-          className="px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed"
-          style={{ border: "1px solid var(--red)", color: "var(--red)" }}
-          disabled={!note.trim() || submitting !== null}
-          onClick={() => submit("OPENED")}
-        >
-          {submitting === "OPENED" ? "שומר…" : "אישור כנפתחה"}
-        </button>
-
-        {!note.trim() && (
-          <span className="text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
-            נדרשת הערה לפני אישור.
-          </span>
-        )}
+        <div className="review-actions">
+          <button
+            type="button"
+            className="btn btn-tone tone-green"
+            disabled={!note.trim() || submitting !== null}
+            onClick={() => submit("INTACT")}
+          >
+            {submitting === "INTACT" ? "שומר…" : "אישור כתקינה"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-tone tone-red"
+            disabled={!note.trim() || submitting !== null}
+            onClick={() => submit("OPENED")}
+          >
+            {submitting === "OPENED" ? "שומר…" : "אישור כנפתחה"}
+          </button>
+        </div>
       </div>
 
+      {!note.trim() && <p className="hint form-error">נדרשת הערה לפני אישור.</p>}
+
       {error && (
-        <p role="alert" className="text-[12px] mt-2" style={{ color: "var(--red)" }}>
+        <p role="alert" className="hint tone-red form-error">
           {error}
         </p>
       )}

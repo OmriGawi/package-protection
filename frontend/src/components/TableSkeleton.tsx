@@ -8,7 +8,7 @@ export function TableSkeleton({ columns, rows = 5 }: { columns: number; rows?: n
   return (
     <>
       {Array.from({ length: rows }, (_, rowIndex) => (
-        <tr key={rowIndex} style={{ borderTop: "1px solid var(--border)" }}>
+        <tr key={rowIndex}>
           {Array.from({ length: columns }, (_, columnIndex) => (
             <td key={columnIndex} className="cell">
               {/* Uneven widths, so the block reads as rows of text rather than

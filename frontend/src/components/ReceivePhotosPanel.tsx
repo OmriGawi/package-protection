@@ -51,33 +51,28 @@ export function ReceivePhotosPanel({
   }
 
   return (
-    <>
-      <div className="text-[12.5px] font-semibold mb-3">
+    <div className="upload-panel">
+      <div className="upload-panel-title">
         תמונות קבלה לחבילה {label} — {draft.valid.length} מתוך 4+ מינימום
       </div>
 
-      <PhotoDropzone maxWidth={420} onPick={draft.add} />
-      <PhotoDraftThumbs photos={draft.photos} maxWidth={420} onRemove={draft.remove} />
+      <PhotoDropzone onPick={draft.add} />
+      <PhotoDraftThumbs photos={draft.photos} onRemove={draft.remove} />
 
-      <div className="flex items-center gap-3 mt-4">
-        <button type="button" className="btn-primary" disabled={!draft.hasEnough || submitting} onClick={submit}>
+      <div className="actions-row">
+        <button type="button" className="btn btn-primary" disabled={!draft.hasEnough || submitting} onClick={submit}>
           {submitting ? "שולח…" : "שליחה לבדיקה"}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="text-[12.5px] font-semibold"
-          style={{ color: "var(--text-secondary)" }}
-        >
+        <button type="button" onClick={onCancel} className="btn btn-quiet">
           ביטול
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="text-[12px] mt-2" style={{ color: "var(--red)" }}>
+        <p role="alert" className="hint tone-red form-error">
           {error}
         </p>
       )}
-    </>
+    </div>
   );
 }

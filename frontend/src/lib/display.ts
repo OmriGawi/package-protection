@@ -24,25 +24,47 @@ export const WORKFLOW_TEXT: Record<WorkflowStatus, string> = {
   CHECK_FAILED: "שגיאה בבדיקה",
 };
 
+/** A status hue from index.css. The class `tone-<name>` sets both the text
+ *  color and its soft wash, so a badge never carries a color literal. */
+export type Tone = "red" | "amber" | "purple" | "green" | "blue" | "gray";
+
 export interface BadgeInfo {
   text: string;
-  color: string;
-  bg: string;
+  tone: Tone;
 }
 
 export const VERDICT_INFO: Record<Verdict | "PENDING", BadgeInfo> = {
-  INTACT: { text: "תקינה", color: "var(--green)", bg: "var(--green-soft)" },
-  OPENED: { text: "נפתחה", color: "var(--red)", bg: "var(--red-soft)" },
-  INCONCLUSIVE: { text: "דורש בדיקה", color: "var(--amber)", bg: "var(--amber-soft)" },
-  PENDING: { text: "ממתין", color: "var(--text-secondary)", bg: "#00000010" },
+  INTACT: { text: "תקינה", tone: "green" },
+  OPENED: { text: "נפתחה", tone: "red" },
+  INCONCLUSIVE: { text: "דורש בדיקה", tone: "amber" },
+  PENDING: { text: "ממתין", tone: "gray" },
 };
 
 /** A package's result cell means the same thing everywhere it appears. */
 export function verdictInfo(pkg: Pick<Package, "workflowStatus" | "verdict">): BadgeInfo {
   if (pkg.workflowStatus === "CHECK_FAILED") {
-    return { text: "שגיאה בבדיקה", color: "var(--purple)", bg: "var(--purple-soft)" };
+    return { text: "שגיאה בבדיקה", tone: "purple" };
   }
   return VERDICT_INFO[pkg.verdict ?? "PENDING"];
+}
+
+/**
+ * How many photos a board puts on a row: at most four, and as few rows as
+ * that allows, spread evenly — five photos sit three and two, not four and a
+ * lone fifth. (Thirteen is the first count no width up to four can save.) Fewer than four (never the case for a set that passed the
+ * minimum) still take a quarter each, so one photo is not blown up to the
+ * board's whole width.
+ */
+export function photoColumns(count: number): number {
+  if (count <= 4) return 4;
+  return Math.ceil(count / Math.ceil(count / 4));
+}
+
+/** Nothing left to decide about this package: reviewed by a manager, or
+ *  intact. The same rule the dashboard sorts resolved packages to the bottom by
+ *  (DESIGN.md §4.4.3); here it only decides that the row steps back. */
+export function isResolved(pkg: Pick<Package, "verdict" | "verdictSource">): boolean {
+  return pkg.verdictSource === "MANUAL" || pkg.verdict === "INTACT";
 }
 
 /** DD.MM.YYYY, matching the mockup's fmtDate — rendered in the viewer's own timezone. */
@@ -60,11 +82,13 @@ export function formatDate(isoTimestamp: string): string {
  * failed call is an operational hiccup and not evidence of tampering.
  */
 export const DELIVERY_STATUS_INFO: Record<DeliveryStatusKey, BadgeInfo> = {
-  OPENED: { text: "חבילה נפתחה", color: "var(--red)", bg: "var(--red-soft)" },
-  CHECK_FAILED: { text: "שגיאה בבדיקה", color: "var(--purple)", bg: "var(--purple-soft)" },
-  INCONCLUSIVE: { text: "דורש בדיקה", color: "var(--amber)", bg: "var(--amber-soft)" },
-  AWAITING_RECEIPT: { text: "ממתין לתמונות קבלה", color: "var(--blue)", bg: "var(--blue-soft)" },
-  COMPLETE: { text: "הושלם", color: "var(--green)", bg: "var(--green-soft)" },
+  OPENED: { text: "חבילה נפתחה", tone: "red" },
+  CHECK_FAILED: { text: "שגיאה בבדיקה", tone: "purple" },
+  INCONCLUSIVE: { text: "דורש בדיקה", tone: "amber" },
+  // Grey, not blue: waiting is the normal state of a delivery in transit, not a
+  // signal. Blue is kept for a check that is running right now.
+  AWAITING_RECEIPT: { text: "ממתין לתמונות קבלה", tone: "gray" },
+  COMPLETE: { text: "הושלם", tone: "green" },
 };
 
 /** Chip order matches the priority ladder, worst first. */

@@ -68,7 +68,7 @@ export function ConfirmDialog({
     <div className="dialog-backdrop" onClick={onCancel}>
       <div
         ref={panel}
-        className="dialog card"
+        className="dialog"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
@@ -77,19 +77,19 @@ export function ConfirmDialog({
         // click past it.
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="confirm-dialog-title" className="text-[15px] font-bold">
+        <h2 id="confirm-dialog-title" className="dialog-title">
           {title}
         </h2>
         {detail && (
-          <p id="confirm-dialog-detail" className="mt-2 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+          <p id="confirm-dialog-detail" className="dialog-detail">
             {detail}
           </p>
         )}
-        <div className="mt-5 flex items-center gap-2.5">
-          <button type="button" ref={cancelButton} className="btn-secondary" onClick={onCancel}>
+        <div className="dialog-actions">
+          <button type="button" ref={cancelButton} className="btn btn-secondary" onClick={onCancel}>
             {cancelLabel}
           </button>
-          <button type="button" className="btn-danger" onClick={onConfirm}>
+          <button type="button" className="btn btn-danger" onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>
