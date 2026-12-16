@@ -17,7 +17,6 @@ import {
   WORKFLOW_TEXT,
   discardPhotosWarning,
   formatDate,
-  isResolved,
   photoColumns,
   verdictInfo,
 } from "../lib/display";
@@ -245,17 +244,16 @@ export function DeliveryPackagesPage() {
         <>
           <div className="page-head">
             <div>
-              {/* The internal number is the headline: it is what is written on
-                  the boxes and what the employee knows the delivery by. The ERP
-                  reference is Latin text inside an RTL line; dir="ltr" isolates
-                  it, so "SHP-5125" keeps ERP order while the line around it
-                  still starts at the right like every other line. */}
-              <h1 className="page-title tabular">משלוח #{delivery.internalNumber}</h1>
+              {/* The ERP reference is Latin text inside an RTL page. dir="ltr"
+                  on an inline span keeps "SHP-5125" in ERP order while the
+                  heading itself still starts at the right like every other
+                  line; on the block, text-align: start would flip it left. */}
+              <h1 className="page-title tabular">
+                <span dir="ltr">{delivery.referenceNumber}</span>
+              </h1>
               <p className="page-sub">
-                <span dir="ltr" className="page-sub-ref">
-                  {delivery.referenceNumber}
-                </span>{" "}
-                · {DIRECTION_TEXT[delivery.direction]} · נוצר ב-{formatDate(delivery.createdAt)}
+                מס&apos; משלוח #{delivery.internalNumber} · {DIRECTION_TEXT[delivery.direction]} · נוצר ב-
+                {formatDate(delivery.createdAt)}
               </p>
             </div>
           </div>
@@ -294,7 +292,7 @@ export function DeliveryPackagesPage() {
                             to it; the row's own onClick stays for the mouse. */}
                         <td className="cell cell-strong c-title">
                           <span className="cell-label">
-                            <BoxMarker label={pkg.label} quiet={isResolved(pkg)} hidden />
+                            <BoxMarker label={pkg.label} hidden />
                             <button
                               type="button"
                               className="row-link"

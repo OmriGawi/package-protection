@@ -152,9 +152,6 @@ components:
     padding: "0 9px"
     height: "25px"
     width: "32px"
-  box-marker-quiet:
-    backgroundColor: "{colors.marker-quiet}"
-    textColor: "{colors.on-marker-quiet}"
   box-marker-large:
     padding: "0 16px"
     height: "50px"
@@ -231,7 +228,7 @@ that should look the same under any light.
 
 **Key Characteristics:**
 - Grey card ground, white mounts with hairline borders and 6px corners.
-- One yellow, reserved for box numbers, the rail's current page and the primary action.
+- One yellow, belonging to the markers and the primary action only.
 - Status as a dot plus a tinted label in six hues, AA in both themes.
 - One self-hosted family (Assistant) in weights 400 to 800, tabular figures for every number.
 - Fixed 40px table rows on desktop; two-line restacked items on phone.
@@ -242,8 +239,8 @@ that should look the same under any light.
 A warm grey-and-graphite neutral field with one yellow marker and six status hues, every one a token.
 
 ### Primary
-- **Evidence Marker Yellow** (`--marker`, #f6c500; the same in both themes): box-number tents (`.marker`), the lit square of the rail's current page (`.nav-link-mark`), each screen's primary action (`.btn-primary`), text selection and the focused skip link. Ink (`--on-marker`, #17181a) sits on it.
-- **Quiet Marker** (`--marker-quiet`, #d9d6cd light / #3a3c40 dark, with `--on-marker-quiet`): a resolved package's box number, and a primary action that cannot run yet.
+- **Evidence Marker Yellow** (`--marker`, #f6c500; the same in both themes): box-number tents (`.marker`) and each screen's primary action (`.btn-primary`), nothing else. Ink (`--on-marker`, #17181a) sits on it.
+- **Quiet Marker** (`--marker-quiet`, #d9d6cd light / #3a3c40 dark, with `--on-marker-quiet`): a primary action that cannot run yet.
 
 ### Status hues
 Each hue pairs with a `-soft` wash and is applied only through a `.tone-*` class, which sets `--tone` and `--tone-soft`. Tone names come from `lib/display.ts`.
@@ -266,7 +263,7 @@ Each hue pairs with a `-soft` wash and is applied only through a `.tone-*` class
 - **Focus Blue** (`--focus`, #1f5fa8 light / #7cb4f5 dark).
 
 ### Named Rules
-**The Marker Is Not a Status Rule.** Yellow marks box numbers, the rail's current page and each screen's one primary action. It never marks a status, so nobody can read it as one. A disabled primary goes to `--marker-quiet`, never to a faded yellow, which over the dark ground mixes to olive-brown, the inconclusive family.
+**The Marker Is Not a Status Rule.** Yellow belongs to the markers and the primary action only: box numbers and each screen's one primary action. It never marks a status, so nobody can read it as one. A disabled primary goes to `--marker-quiet`, never to a faded yellow, which over the dark ground mixes to olive-brown, the inconclusive family.
 
 **The Failed Call Is Not Tampering Rule.** A failed check is purple, not red. Awaiting receipt is grey, because waiting is the normal state of a delivery in transit. Blue is only for a check running now.
 
@@ -353,10 +350,10 @@ Heavy-label rectangles, 38px tall, 0 18px padding, 6px corners, weight 800. Smal
 - **Quiet** (`.btn-quiet`) and **Icon** (`.icon-btn`, 32px square): no fill, secondary ink, `--tint` on hover.
 
 ### Status badges
-A dot and a tinted label (`.badge.tone-*`): 24px tall, 0 9px, 5px corners, label type, a 7px `currentColor` dot, text in `--tone` on `--tone-soft`. `StatusBadge` takes text and tone from `lib/display.ts`. `CheckingBadge` is blue with a 12px spinner in place of the dot (`.is-busy`). Badges keep full strength on resolved rows: a fade would take them under AA.
+A dot and a tinted label (`.badge.tone-*`): 24px tall, 0 9px, 5px corners, label type, a 7px `currentColor` dot, text in `--tone` on `--tone-soft`. `StatusBadge` takes text and tone from `lib/display.ts`. `CheckingBadge` is blue with a 12px spinner in place of the dot (`.is-busy`).
 
 ### Box markers
-`BoxMarker`: the evidence tent, 25px tall, min 32px wide, 800 weight tabular figure. **Quiet** (`.is-quiet`) once nothing is left to decide (`isResolved()`: reviewed by a manager, or intact). **Large** (`.marker-lg`, 50px by 64px, 1.6rem) for the next box number on the create screen.
+`BoxMarker`: the evidence tent, 25px tall, min 32px wide, 800 weight tabular figure, always yellow: every box number is a tent, in every list and on the phone. **Large** (`.marker-lg`, 50px by 64px, 1.6rem) for the next box number on the create screen.
 
 ### Chips and segmented control
 - **Chips** (`.chip`): 30px, 0 12px, 6px corners, label type on `--tint-strong`; hover `--tint-pulse`; selected (read off `aria-pressed`) inverts to ink fill and surface text. Order follows the priority ladder, worst first.
@@ -369,7 +366,7 @@ A dot and a tinted label (`.badge.tone-*`): 24px tall, 0 9px, 5px corners, label
 `.mount`: surface, 1px border, 6px corners, card shadow; `.mount-pad` 22px 24px (18px 16px on phone). `.stat` is a mount that is also a filter button: label row with a 9px tone square, a 1.8rem tabular number; hover darkens the border to `--border-field`; pressed draws the ink ring.
 
 ### Tables
-`.data` inside a `.table-mount` that clips and a `.table-scroll` that scrolls sideways. Header strip on `--surface-sunken` in label type. Rows 40px, `--border-soft` between them, `--tint-hover` on hover. The real control in a clickable row is a `.row-link` that inherits the cell's type and underlines on hover. A resolved row (`.is-resolved`) steps back to secondary ink with a quiet marker. An expanded package row (read off `aria-expanded`) goes to `--surface-sunken` and its chevron turns toward the panel. A just-created delivery's row flashes `--green-soft` and decays over 6s. Loading shows `TableSkeleton` bars pulsing between two tints: the table's shape says rows are coming, where an empty table says there are none.
+`.data` inside a `.table-mount` that clips and a `.table-scroll` that scrolls sideways. Header strip on `--surface-sunken` in label type. Rows 40px, `--border-soft` between them, `--tint-hover` on hover. The real control in a clickable row is a `.row-link` that inherits the cell's type and underlines on hover. An expanded package row (read off `aria-expanded`) goes to `--surface-sunken` and its chevron turns toward the panel. A just-created delivery's row flashes `--green-soft` and decays over 6s. Loading shows `TableSkeleton` bars pulsing between two tints: the table's shape says rows are coming, where an empty table says there are none.
 
 ### Evidence panel (signature)
 Under an opened package row: the grey card again (16px 18px 18px), with the pre-ship and on-arrival boards mounted on it (white, 12px 14px 14px, 6px corners), each headed by title and meta, holding balanced photo grids of mounted thumbnails and a scale bar. The manager's review panel sits directly beneath the photos it is about, with tone buttons for the decision; the recorded note becomes a permanent line there.
@@ -380,7 +377,7 @@ Under an opened package row: the grey card again (16px 18px 18px), with the pre-
 `PhotoPicker`: a dropzone (1.5px dashed `--border-field`, `--surface-sunken`, centred title and sub-line; hover to ink border and `--tint`; focus-within draws the focus ring; disabled at 0.5) above a 76px-minimum thumbnail grid. Picked photos carry a round validity flag in their tone and a round scrim remove button.
 
 ### Navigation: the rail
-`AppHeader`: graphite, 224px, on the right. Brand (logo, name at 800, Hebrew sub-line muted) above a hairline; two nav links (9px 10px, 700, muted, an 8px square mark); the current page is raised with its mark lit yellow. The current destination comes from `currentDestination()` in `lib/navigation.ts`: a delivery opened from the dashboard (`from=dashboard`) lights לוח בקרה, not המשלוחים שלי. Foot: tagline and the 34px theme toggle. On phone it becomes the top bar described under Layout.
+`AppHeader`: graphite, 224px, on the right. Brand (logo, name at 800, Hebrew sub-line muted) above a hairline; two nav links (9px 10px, 700, muted, an 8px square mark); the current page is raised with its mark lit in `--on-rail`. The current destination comes from `currentDestination()` in `lib/navigation.ts`: a delivery opened from the dashboard (`from=dashboard`) lights לוח בקרה, not המשלוחים שלי. Foot: tagline and the 34px theme toggle. On phone it becomes the top bar described under Layout.
 
 ### Overlays
 - **ConfirmDialog**: centred on the scrim, 440px max, 22px 24px 20px, 8px corners, raised shadow; enters with a 0.14s fade (scrim) and a 0.18s 8px rise (dialog). Replaced `window.confirm`; its confirm button names the action.
@@ -392,10 +389,9 @@ Short and decorative: 0.12 to 0.18s colour and background transitions, a 0.18s c
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use `--marker` (#f6c500) only for box-number tents, the rail's current page and the screen's primary action (`.btn-primary`).
+- **Do** use `--marker` (#f6c500) only for the markers (box-number tents) and the screen's primary action (`.btn-primary`).
 - **Do** show every status as a `.badge` with a `.tone-*` class, its colors taken from `lib/display.ts`, never a literal.
 - **Do** make a failed check purple, awaiting receipt grey, and keep blue for a check running now.
-- **Do** quiet a resolved package's marker (`.is-quiet`) and step its dashboard row back to `--text-secondary`, leaving the badge at full strength.
 - **Do** keep table rows at 40px on desktop and give every cell a role class (`c-lead`, `c-title`, `c-meta`, `c-status`, `c-action`, `c-hide`) so it restacks on phone.
 - **Do** lay photo grids out with `photoColumns()`: at most four per row, no lone last photo.
 - **Do** add any new color to all three token blocks and keep `index.css.test.ts` green: 4.5:1 for text, 3:1 for focus and field edges.
@@ -406,7 +402,6 @@ Short and decorative: 0.12 to 0.18s colour and background transitions, a 0.18s c
 - **Don't** use the marker yellow, or a faded yellow, for a status or a disabled primary. A disabled primary is `--marker-quiet`.
 - **Don't** colour a failed check red: a failed call is not evidence of tampering.
 - **Don't** imply that photo N on the pre-ship board matches photo N on the on-arrival board (DESIGN.md §9).
-- **Don't** fade a badge to show a resolved row; it would fall under AA.
 - **Don't** add a CSS framework, utility layer or webfont CDN, or a second type family.
 - **Don't** add a third elevation; a surface is mounted or floating.
 - **Don't** replay the develop, run it on the pre-ship board, or start it before an image has loaded, and never show it under reduced motion.

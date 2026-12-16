@@ -110,7 +110,7 @@ describe.each(Object.entries(THEMES))("text and controls — %s", (_theme, token
     }
   });
 
-  it("keeps a box number readable on its marker, live and quiet", () => {
+  it("keeps ink readable on the marker and on a disabled primary", () => {
     expect(contrast(tokens["on-marker"], tokens.marker)).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
     expect(contrast(tokens["on-marker-quiet"], tokens["marker-quiet"])).toBeGreaterThanOrEqual(
       AA_NORMAL_TEXT

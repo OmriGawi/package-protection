@@ -1217,14 +1217,11 @@ changelog entries.
   delivery page's rows, and the create page, where the next number is shown
   large enough to copy onto the carton.
 
-  The yellow is reserved for markers, the rail's current page and each screen's
-  primary action, never a status, so it cannot be misread as one. Statuses are
+  The yellow belongs to the markers and each screen's primary action only,
+  never a status, so it cannot be misread as one. Statuses are
   a dot and a tinted label in the hues they already had. "Waiting for receipt"
   moved from blue to grey, because waiting is the normal state of a delivery in
-  transit. Blue now means only a check running right now. A package with
-  nothing left to decide (reviewed, or intact) gets a quiet grey marker and
-  steps back in the dashboard, so the rows still waiting on someone carry the
-  colour.
+  transit. Blue now means only a check running right now.
 
   The header became a graphite rail on the right, where an RTL page starts; on
   a phone it folds into a top bar with the two destinations as a segmented
@@ -1240,10 +1237,7 @@ changelog entries.
   success toast moved from the top-left corner to the bottom-left, because at
   the top it covered the list's "משלוח חדש" for nine seconds.
 
-  The delivery page is headed by the internal number rather than the ERP
-  reference, which moves to the line under it. The internal number is what is
-  written on the boxes (§3), and the reference is still one glance away. When
-  a check resolves while the page is open, the panel that opens on its own
+  When a check resolves while the page is open, the panel that opens on its own
   shows the on-arrival photos developing from grey to full colour as the
   verdict lands. It is the one authored animation, and it is off under
   reduced motion.

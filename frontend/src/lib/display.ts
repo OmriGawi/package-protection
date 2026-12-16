@@ -60,13 +60,6 @@ export function photoColumns(count: number): number {
   return Math.ceil(count / Math.ceil(count / 4));
 }
 
-/** Nothing left to decide about this package: reviewed by a manager, or
- *  intact. The same rule the dashboard sorts resolved packages to the bottom by
- *  (DESIGN.md §4.4.3); here it only decides that the row steps back. */
-export function isResolved(pkg: Pick<Package, "verdict" | "verdictSource">): boolean {
-  return pkg.verdictSource === "MANUAL" || pkg.verdict === "INTACT";
-}
-
 /** DD.MM.YYYY, matching the mockup's fmtDate — rendered in the viewer's own timezone. */
 export function formatDate(isoTimestamp: string): string {
   return new Date(isoTimestamp).toLocaleDateString("he-IL", {

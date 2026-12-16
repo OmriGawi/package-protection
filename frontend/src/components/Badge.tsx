@@ -17,23 +17,21 @@ export function CheckingBadge() {
 
 /**
  * A box number as an evidence marker — the number the employee wrote on the
- * carton, the way it would be tagged in a photo. Yellow while something about
- * the package is still open; quiet once there is nothing left to decide.
+ * carton, the way it would be tagged in a photo. Always yellow: the marker is
+ * never a status.
  */
 export function BoxMarker({
   label,
-  quiet = false,
   large = false,
   hidden = false,
 }: {
   label: number;
-  quiet?: boolean;
   large?: boolean;
   /** For a marker beside text that already names the box ("חבילה 3"): the
    *  number would otherwise be read out twice. */
   hidden?: boolean;
 }) {
-  const classes = ["marker", quiet && "is-quiet", large && "marker-lg"].filter(Boolean).join(" ");
+  const classes = ["marker", large && "marker-lg"].filter(Boolean).join(" ");
   return (
     <span className={classes} aria-hidden={hidden || undefined}>
       {label}

@@ -790,9 +790,9 @@
       "name": "Box Marker",
       "kind": "custom",
       "refersTo": "box-marker",
-      "description": "The evidence tent: a box number. Quiet once nothing is left to decide; large for the next box to mark.",
-      "html": "<span class=\"ds-marker\">3</span> <span class=\"ds-marker ds-marker-quiet\">4</span> <span class=\"ds-marker ds-marker-lg\">5</span>",
-      "css": ".ds-marker { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-grid; place-items: center; min-width: 32px; height: 25px; padding: 0 9px; background: var(--marker, #f6c500); color: var(--on-marker, #17181a); font-weight: 800; font-size: 13.5px; font-variant-numeric: tabular-nums; line-height: 1; clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); } .ds-marker-quiet { background: var(--marker-quiet, #d9d6cd); color: var(--on-marker-quiet, #55585d); } .ds-marker-lg { min-width: 64px; height: 50px; padding: 0 16px; font-size: 24px; }"
+      "description": "The evidence tent: a box number, always yellow; large for the next box to mark.",
+      "html": "<span class=\"ds-marker\">3</span> <span class=\"ds-marker\">4</span> <span class=\"ds-marker ds-marker-lg\">5</span>",
+      "css": ".ds-marker { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-grid; place-items: center; min-width: 32px; height: 25px; padding: 0 9px; background: var(--marker, #f6c500); color: var(--on-marker, #17181a); font-weight: 800; font-size: 13.5px; font-variant-numeric: tabular-nums; line-height: 1; clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); } .ds-marker-lg { min-width: 64px; height: 50px; padding: 0 16px; font-size: 24px; }"
     },
     {
       "name": "Filter Chips",
@@ -814,9 +814,9 @@
       "name": "Rail Navigation",
       "kind": "nav",
       "refersTo": "rail",
-      "description": "Graphite rail on the right; the current page raised with its mark lit yellow.",
+      "description": "Graphite rail on the right; the current page raised with its mark lit.",
       "html": "<nav class=\"ds-rail\"><a class=\"ds-nav-link\" href=\"#\"><span class=\"ds-nav-mark\"></span>המשלוחים שלי</a><a class=\"ds-nav-link is-active\" href=\"#\" aria-current=\"page\"><span class=\"ds-nav-mark\"></span>לוח בקרה</a></nav>",
-      "css": ".ds-rail { font-family: Assistant, 'Segoe UI', Arial, sans-serif; direction: rtl; width: 224px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 20px 14px 16px; background: var(--rail, #232528); color: var(--on-rail, #f1f1ee); } .ds-nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; color: var(--on-rail-muted, #b4b5b1); font-weight: 700; font-size: 15px; text-decoration: none; transition: background 0.15s, color 0.15s; } .ds-nav-link:hover, .ds-nav-link:active, .ds-nav-link.is-active { background: var(--rail-raised, #33363b); color: var(--on-rail, #f1f1ee); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus, #7cb4f5); outline-offset: 2px; } .ds-nav-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--rail-mark, #ffffff33); flex: none; } .ds-nav-link.is-active .ds-nav-mark { background: var(--marker, #f6c500); }"
+      "css": ".ds-rail { font-family: Assistant, 'Segoe UI', Arial, sans-serif; direction: rtl; width: 224px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 20px 14px 16px; background: var(--rail, #232528); color: var(--on-rail, #f1f1ee); } .ds-nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; color: var(--on-rail-muted, #b4b5b1); font-weight: 700; font-size: 15px; text-decoration: none; transition: background 0.15s, color 0.15s; } .ds-nav-link:hover, .ds-nav-link:active, .ds-nav-link.is-active { background: var(--rail-raised, #33363b); color: var(--on-rail, #f1f1ee); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus, #7cb4f5); outline-offset: 2px; } .ds-nav-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--rail-mark, #ffffff33); flex: none; } .ds-nav-link.is-active .ds-nav-mark { background: var(--on-rail, #f1f1ee); }"
     },
     {
       "name": "Photo Board",
@@ -832,7 +832,7 @@
     "overview": "Every package is an evidence file. Its pre-ship and on-arrival photos are\nmounted as two white boards on grey card. Its box number is a yellow evidence\ntent wherever it appears: in a table row, on a draft list, and large beside the\nbox being photographed now so the employee can copy it onto the carton. The\napp's one dark field is the graphite rail on the right, where the page starts\nreading in RTL. Everything else is ink on card and mount.\n\nThe system refuses the category default for internal tools: white SaaS cards\non white, a navy pill button, a hero logo over a table. The yellow is a marker\nthat sets one thing apart, not a brand wash. Status is carried by hue, never by\nthe marker. Density comes from the work, which is triage: a 20-row page fits on\na laptop screen.\n\nDark mode is the darkroom: near-black ground, graphite mounts, the hues raised\nuntil they clear AA, and the same marker yellow. The marker is the one thing\nthat should look the same under any light.",
     "keyCharacteristics": [
       "Grey card ground, white mounts with hairline borders and 6px corners.",
-      "One yellow, reserved for box numbers, the rail's current page and the primary action.",
+      "One yellow, belonging to the markers and the primary action only.",
       "Status as a dot plus a tinted label in six hues, AA in both themes.",
       "One self-hosted family (Assistant) in weights 400 to 800, tabular figures for every number.",
       "Fixed 40px table rows on desktop; two-line restacked items on phone.",
@@ -841,7 +841,7 @@
     "rules": [
       {
         "name": "The Marker Is Not a Status Rule",
-        "body": "Yellow marks box numbers, the rail's current page and each screen's one primary action. It never marks a status, so nobody can read it as one. A disabled primary goes to `--marker-quiet`, never to a faded yellow, which over the dark ground mixes to olive-brown, the inconclusive family.",
+        "body": "Yellow belongs to the markers and the primary action only: box numbers and each screen's one primary action. It never marks a status, so nobody can read it as one. A disabled primary goes to `--marker-quiet`, never to a faded yellow, which over the dark ground mixes to olive-brown, the inconclusive family.",
         "section": "colors"
       },
       {
@@ -876,10 +876,9 @@
       }
     ],
     "dos": [
-      "**Do** use `--marker` (#f6c500) only for box-number tents, the rail's current page and the screen's primary action (`.btn-primary`).",
+      "**Do** use `--marker` (#f6c500) only for the markers (box-number tents) and the screen's primary action (`.btn-primary`).",
       "**Do** show every status as a `.badge` with a `.tone-*` class, its colors taken from `lib/display.ts`, never a literal.",
       "**Do** make a failed check purple, awaiting receipt grey, and keep blue for a check running now.",
-      "**Do** quiet a resolved package's marker (`.is-quiet`) and step its dashboard row back to `--text-secondary`, leaving the badge at full strength.",
       "**Do** keep table rows at 40px on desktop and give every cell a role class (`c-lead`, `c-title`, `c-meta`, `c-status`, `c-action`, `c-hide`) so it restacks on phone.",
       "**Do** lay photo grids out with `photoColumns()`: at most four per row, no lone last photo.",
       "**Do** add any new color to all three token blocks and keep `index.css.test.ts` green: 4.5:1 for text, 3:1 for focus and field edges.",
@@ -890,7 +889,6 @@
       "**Don't** use the marker yellow, or a faded yellow, for a status or a disabled primary. A disabled primary is `--marker-quiet`.",
       "**Don't** colour a failed check red: a failed call is not evidence of tampering.",
       "**Don't** imply that photo N on the pre-ship board matches photo N on the on-arrival board (DESIGN.md §9).",
-      "**Don't** fade a badge to show a resolved row; it would fall under AA.",
       "**Don't** add a CSS framework, utility layer or webfont CDN, or a second type family.",
       "**Don't** add a third elevation; a surface is mounted or floating.",
       "**Don't** replay the develop, run it on the pre-ship board, or start it before an image has loaded, and never show it under reduced motion.",

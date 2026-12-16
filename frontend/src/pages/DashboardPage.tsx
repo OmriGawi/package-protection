@@ -8,7 +8,6 @@ import { TableSkeleton } from "../components/TableSkeleton";
 import {
   DIRECTION_TEXT,
   PACKAGE_FILTERS,
-  isResolved,
   verdictInfo,
   verdictSourceText,
   type Tone,
@@ -219,75 +218,71 @@ export function DashboardPage() {
                       </td>
                     </tr>
                   )}
-                  {(result?.items ?? []).map((row) => {
-                    const resolved = isResolved(row);
-                    return (
-                      <tr
-                        key={row.packageId}
-                        className={resolved ? "row is-resolved" : "row"}
-                        onClick={() => openEvidence(row.deliveryId, row.label)}
-                      >
-                        {/* The box number leads, as the marker it is in the
-                            photos; it steps back once nothing is left to
-                            decide about the package. */}
-                        <td className="cell c-lead">
-                          <BoxMarker label={row.label} quiet={resolved} />
-                        </td>
-                        {/* Same pair as the deliveries table: the row click is
-                            for the mouse, the link is what keyboard and screen
-                            reader users actually reach. */}
-                        <td className="cell cell-strong tabular c-title">
-                          <Link
-                            to={evidencePath(row.deliveryId, row.label)}
-                            className="row-link"
-                            onClick={(event) => event.stopPropagation()}
+                  {(result?.items ?? []).map((row) => (
+                    <tr
+                      key={row.packageId}
+                      className="row"
+                      onClick={() => openEvidence(row.deliveryId, row.label)}
+                    >
+                      {/* The box number leads, as the marker it is in the
+                          photos. */}
+                      <td className="cell c-lead">
+                        <BoxMarker label={row.label} />
+                      </td>
+                      {/* Same pair as the deliveries table: the row click is
+                          for the mouse, the link is what keyboard and screen
+                          reader users actually reach. */}
+                      <td className="cell cell-strong tabular c-title">
+                        <Link
+                          to={evidencePath(row.deliveryId, row.label)}
+                          className="row-link"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          #{row.deliveryInternalNumber}
+                        </Link>
+                      </td>
+                      <td className="cell cell-muted c-meta">
+                        <span dir="ltr">{row.deliveryReference}</span>
+                      </td>
+                      <td className="cell cell-muted c-hide">{DIRECTION_TEXT[row.direction]}</td>
+                      <td className="cell c-status">
+                        <StatusBadge info={verdictInfo(row)} />
+                        {/* A package that has burned several calls is a
+                            different problem from one that failed once, and
+                            nothing else in the row says so. Shown from the
+                            second failure — the first is what the badge
+                            already means — and only while the package is
+                            still failing: the count outlives the failures, so
+                            on a package that eventually came back INTACT it
+                            would sit beside a green badge saying the
+                            opposite. */}
+                        {row.workflowStatus === "CHECK_FAILED" && row.failedAttempts > 1 && (
+                          <span className="cell-note">{row.failedAttempts} ניסיונות</span>
+                        )}
+                      </td>
+                      <td className="cell cell-muted c-hide">{verdictSourceText(row)}</td>
+                      <td className="cell cell-end c-action">
+                        {/* Only where a human can still change the verdict
+                            (§4.4.4). Same destination as the row — the button
+                            marks which rows are waiting on a decision. */}
+                        {row.needsManagerReview && (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openEvidence(row.deliveryId, row.label);
+                            }}
                           >
-                            #{row.deliveryInternalNumber}
-                          </Link>
-                        </td>
-                        <td className="cell cell-muted c-meta">
-                          <span dir="ltr">{row.deliveryReference}</span>
-                        </td>
-                        <td className="cell cell-muted c-hide">{DIRECTION_TEXT[row.direction]}</td>
-                        <td className="cell c-status">
-                          <StatusBadge info={verdictInfo(row)} />
-                          {/* A package that has burned several calls is a
-                              different problem from one that failed once, and
-                              nothing else in the row says so. Shown from the
-                              second failure — the first is what the badge
-                              already means — and only while the package is
-                              still failing: the count outlives the failures, so
-                              on a package that eventually came back INTACT it
-                              would sit beside a green badge saying the
-                              opposite. */}
-                          {row.workflowStatus === "CHECK_FAILED" && row.failedAttempts > 1 && (
-                            <span className="cell-note">{row.failedAttempts} ניסיונות</span>
-                          )}
-                        </td>
-                        <td className="cell cell-muted c-hide">{verdictSourceText(row)}</td>
-                        <td className="cell cell-end c-action">
-                          {/* Only where a human can still change the verdict
-                              (§4.4.4). Same destination as the row — the button
-                              marks which rows are waiting on a decision. */}
-                          {row.needsManagerReview && (
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-sm"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                openEvidence(row.deliveryId, row.label);
-                              }}
-                            >
-                              סקירה
-                            </button>
-                          )}
-                        </td>
-                        <td className="cell cell-chevron c-hide">
-                          <RowChevron />
-                        </td>
-                      </tr>
-                    );
-                  })}
+                            סקירה
+                          </button>
+                        )}
+                      </td>
+                      <td className="cell cell-chevron c-hide">
+                        <RowChevron />
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

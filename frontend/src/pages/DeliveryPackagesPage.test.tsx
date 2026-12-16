@@ -58,19 +58,20 @@ const imageFiles = (count: number) =>
   Array.from({ length: count }, (_, i) => new File(["x"], `r-${i}.png`, { type: "image/png" }));
 
 describe("DeliveryPackagesPage", () => {
-  it("heads the page with the internal number and isolates the ERP reference", async () => {
+  it("heads the page with the ERP reference, kept on the right of the RTL page", async () => {
     vi.spyOn(apiClient, "getDelivery").mockResolvedValue(delivery([pkg()]));
 
     renderPage();
 
-    // The internal number is what is written on the boxes, so it is the
-    // headline. The reference rides inline in the RTL line under it — not as a
-    // block of its own, where dir=ltr would resolve text-align: start to the
-    // left edge, opposite every other line.
-    expect(await screen.findByRole("heading", { name: "משלוח #7" })).toBeInTheDocument();
+    // dir=ltr on the heading block would resolve text-align: start to the
+    // left on an RTL page, opposite every other line; it rides on an inline
+    // span instead.
+    const heading = await screen.findByRole("heading", { level: 1, name: "SHP-84213" });
     const reference = screen.getByText("SHP-84213");
     expect(reference).toHaveAttribute("dir", "ltr");
     expect(reference.tagName).toBe("SPAN");
+    expect(heading).not.toHaveAttribute("dir");
+    expect(screen.getByText(/מס' משלוח #7/)).toBeInTheDocument();
   });
 
   it("offers the receive-photos action only for a shipped package", async () => {

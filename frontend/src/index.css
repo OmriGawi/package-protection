@@ -282,8 +282,8 @@ a {
 }
 
 ::selection {
-  background: var(--marker);
-  color: var(--on-marker);
+  background: var(--blue-soft);
+  color: var(--text);
 }
 
 /* Numbers line up in columns everywhere — counts, internal numbers, pages. */
@@ -328,8 +328,10 @@ a {
   margin: 0;
   clip-path: none;
   z-index: 70;
-  background: var(--marker);
-  color: var(--on-marker);
+  background: var(--surface);
+  color: var(--text);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
   border-radius: 6px;
   font-weight: 700;
 }
@@ -413,7 +415,7 @@ a {
   color: var(--on-rail);
 }
 .nav-link.is-active .nav-link-mark {
-  background: var(--marker);
+  background: var(--on-rail);
 }
 
 .rail-foot {
@@ -476,10 +478,6 @@ a {
 .page-sub {
   margin-top: 6px;
   color: var(--text-secondary);
-}
-.page-sub-ref {
-  font-weight: 700;
-  color: var(--text);
 }
 .page-alert {
   margin-bottom: 14px;
@@ -760,10 +758,6 @@ textarea.field {
   clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
   flex: none;
 }
-.marker.is-quiet {
-  background: var(--marker-quiet);
-  color: var(--on-marker-quiet);
-}
 .marker-lg {
   min-width: 64px;
   height: 50px;
@@ -980,13 +974,6 @@ table {
 .row:hover {
   background: var(--tint-hover);
 }
-/* Nothing left to decide: the row's text steps back and its marker goes quiet,
-   so the rows still waiting on someone carry the colour. The badge keeps its
-   full strength — a fade would take it under AA. */
-.row.is-resolved {
-  color: var(--text-secondary);
-}
-
 /* The real control inside a clickable row. It inherits the cell's type so the
    row still reads as one line, and carries the keyboard affordance the row
    itself cannot: a <tr> is not focusable and gets no keyboard activation. */
