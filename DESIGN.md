@@ -399,12 +399,14 @@ Filled in 2026-09-04 when implementation started, all in **TypeScript**:
 | Vite + React Router | Real URLs (`/deliveries/:id`) rather than the mockup's view-switching, because §4.4's dashboard has to deep-link into a specific package. |
 | Vitest (both sides) + supertest + React Testing Library | |
 | Postgres 16 in Docker Compose locally | Backend runs natively for now; containerizing it is a later step. |
+| Plain CSS on custom properties, no CSS framework; Assistant font self-hosted | Added 2026-12-16 with the redesign. The app loaded Tailwind and Heebo from public CDNs, which the company network may not reach; both now ship with the build. The visual system is `docs/design-system.md`. |
 | `timestamptz` for datetime columns | A bare `timestamp` stores a wall-clock with no zone attached, so anything reading the DB directly (psql, a BI tool) can't tell it's UTC. Storage stays UTC; conversion to Israel time happens at display, via locale formatting rather than a hardcoded +3 — Israel is UTC+3 in summer but UTC+2 in winter. |
 
 **Code-level documentation** lives in `docs/` — `architecture.md` for module
 layout, API surface, request lifecycle, data model and seams; `user-flows.md`
-for the screens and state machines. This file stays the source of truth for
-what is being built and why.
+for the screens and state machines; `design-system.md` for the visual system
+the frontend implements. This file stays the source of truth for what is being
+built and why.
 
 **UI prototyping note**: layout, flow and RTL Hebrew copy were iterated in a
 standalone Tailwind-CDN mockup (`ui/index.html`) opened as a file rather than
@@ -1205,3 +1207,53 @@ changelog entries.
   agreement for both panels. The sentence does not print the count — the photos
   are on screen beside the dialog — and addresses one person (שבחרת), matching
   the rest of the app.
+- 2026-12-16: **The frontend was redesigned from scratch** as an experiment in
+  what a full visual redesign changes, with behavior, copy, URLs and the API
+  left exactly as they were. Three directions were drawn up; the owner picked
+  "Evidence file": every package is treated as an evidence file. Its pre-ship
+  and on-arrival photos sit on two white boards on a grey-card ground, each
+  photo in a mat with its sequence number. Its box number appears as a yellow
+  evidence marker wherever the package does: the dashboard's first column, the
+  delivery page's rows, and the create page, where the next number is shown
+  large enough to copy onto the carton.
+
+  The yellow is reserved for markers, the rail's current page and each screen's
+  primary action, never a status, so it cannot be misread as one. Statuses are
+  a dot and a tinted label in the hues they already had. "Waiting for receipt"
+  moved from blue to grey, because waiting is the normal state of a delivery in
+  transit. Blue now means only a check running right now. A package with
+  nothing left to decide (reviewed, or intact) gets a quiet grey marker and
+  steps back in the dashboard, so the rows still waiting on someone carry the
+  colour.
+
+  The header became a graphite rail on the right, where an RTL page starts; on
+  a phone it folds into a top bar with the two destinations as a segmented
+  pair. A delivery opened from the dashboard keeps לוח בקרה lit, matching its
+  back link, where the old path match lit המשלוחים שלי. Every screen has a
+  phone layout now. Tables restack into two-line list items, the dashboard's
+  counts scroll sideways, and the photo boards stack.
+
+  The photos are larger: each board lays its set out at most four across, in
+  balanced rows, so five photos sit three and two rather than four and a lone
+  fifth. Both boards of a package share one column count, so a box is
+  photographed at the same print size on each side of the comparison. The
+  success toast moved from the top-left corner to the bottom-left, because at
+  the top it covered the list's "משלוח חדש" for nine seconds.
+
+  The delivery page is headed by the internal number rather than the ERP
+  reference, which moves to the line under it. The internal number is what is
+  written on the boxes (§3), and the reference is still one glance away. When
+  a check resolves while the page is open, the panel that opens on its own
+  shows the on-arrival photos developing from grey to full colour as the
+  verdict lands. It is the one authored animation, and it is off under
+  reduced motion.
+
+  Two things changed under the surface. The Tailwind CDN script and the
+  Google Fonts link are gone. Every style is now a named class in
+  `src/index.css`, and the font, Assistant (OFL), ships with the build,
+  because the company network may not reach either CDN. The 40px row height
+  from 2026-09-20 is kept, and now holds for rows with a button in them too.
+  The contrast test covers the new pairings in both themes: the rail's text,
+  a number on its marker, and the focus ring and field edge at 3:1. The two
+  photo boards still make no claim that photo N matches photo N, since how the
+  tamper API pairs photos is open (§9).

@@ -46,9 +46,16 @@ frontend/
   src/pages/               One per route
   src/components/          Reused across pages
   src/lib/                 Display formatting, hooks, label rules, theme
-  src/index.css            Design tokens and every color in the app
+  src/index.css            Design tokens and every style in the app
+  src/assets/fonts/        Assistant, self-hosted (OFL), Hebrew and Latin files
 docs/                      This folder
 ```
+
+The frontend has no CSS framework. Every style is a class in `src/index.css`,
+named for what it is (`.mount`, `.marker`, `.badge`, `.data`), and the visual
+system those classes implement — palette, type, the evidence-file vocabulary,
+the phone layout — is written up in `design-system.md`. The font ships with the
+bundle rather than from a font CDN, because the app runs on the company network.
 
 Every color the frontend draws comes from a custom property in
 `src/index.css` — there are no color literals in components, and a new one is a

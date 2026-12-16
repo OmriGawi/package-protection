@@ -87,7 +87,8 @@ sequenceDiagram
 ```
 
 The page opens the resolved package on its evidence, so the verdict and the
-photos behind it land together. It never steals an upload panel that has
+photos behind it land together; the on-arrival photos develop in place, grey to
+full colour, once, on that panel. It never steals an upload panel that has
 photos picked in it — a background event must not bin work in progress.
 
 ## My Deliveries (§4.3)
@@ -142,6 +143,8 @@ The dashboard is a router to the evidence, not a second photo viewer — the row
 deep-links into the panel §4.2 already has. Both the package number and where
 the visit came from ride in the query string, so a refresh keeps the panel open
 and Back still returns to the dashboard rather than to the employee's own list.
+The rail agrees: on a delivery opened from the dashboard it keeps לוח בקרה
+lit, not the employee's list the path would suggest.
 
 Each stat card sets the filter it counts, and the "סה״כ חבילות" card clears it
 — the card row and the chip row below it are two ways to ask the same question,

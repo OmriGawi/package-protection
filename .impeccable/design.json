@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T17:51:21+00:00",
+  "title": "Design System: Package Protection",
+  "documentPath": "docs/design-system.md",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Grey Card",
+        "canonical": "#e5e4e0",
+        "oklch": "oklch(91.9% 0.005 95)",
+        "dark": "#121315",
+        "cssVar": "--bg",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424241",
+          "#62615f",
+          "#838280",
+          "#a6a5a2",
+          "#cac9c5",
+          "#efeeeb"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Mount White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "dark": "#1c1e21",
+        "cssVar": "--surface",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Recessed Mount",
+        "canonical": "#f3f2ef",
+        "oklch": "oklch(96.1% 0.004 91)",
+        "dark": "#222428",
+        "cssVar": "--surface-sunken",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#838281",
+          "#a6a5a3",
+          "#cac9c6",
+          "#efeeeb"
+        ]
+      },
+      "thumb-bg": {
+        "role": "neutral",
+        "displayName": "Photo Mat Grey",
+        "canonical": "#d9d7d1",
+        "oklch": "oklch(87.9% 0.008 91)",
+        "dark": "#2c2f33",
+        "cssVar": "--thumb-bg",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#434240",
+          "#62615e",
+          "#83827e",
+          "#a6a5a0",
+          "#cbc9c3",
+          "#f0eee9"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Graphite Rail",
+        "canonical": "#232528",
+        "oklch": "oklch(26.4% 0.006 258)",
+        "dark": "#0b0c0d",
+        "cssVar": "--rail",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232528",
+          "#404245",
+          "#606164",
+          "#818285",
+          "#a4a5a7",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "rail-raised": {
+        "role": "neutral",
+        "displayName": "Raised Graphite",
+        "canonical": "#33363b",
+        "oklch": "oklch(33.2% 0.010 261)",
+        "dark": "#25282c",
+        "cssVar": "--rail-raised",
+        "tonalRamp": [
+          "#090b0e",
+          "#23252a",
+          "#3f4247",
+          "#5f6166",
+          "#808286",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeef0"
+        ]
+      },
+      "on-rail": {
+        "role": "neutral",
+        "displayName": "Rail Text",
+        "canonical": "#f1f1ee",
+        "oklch": "oklch(95.7% 0.004 106)",
+        "dark": "#ecebe7",
+        "cssVar": "--on-rail",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#a5a5a3",
+          "#c9c9c7",
+          "#efefec"
+        ]
+      },
+      "on-rail-muted": {
+        "role": "neutral",
+        "displayName": "Rail Muted Text",
+        "canonical": "#b4b5b1",
+        "oklch": "oklch(77.1% 0.006 118)",
+        "dark": "#a3a4a0",
+        "cssVar": "--on-rail-muted",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#61615f",
+          "#828380",
+          "#a4a5a2",
+          "#c9cac6",
+          "#eeefeb"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17181a",
+        "oklch": "oklch(20.9% 0.004 264)",
+        "dark": "#ecebe7",
+        "cssVar": "--text",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#414244",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#55585d",
+        "oklch": "oklch(45.9% 0.009 261)",
+        "dark": "#a5a7ab",
+        "cssVar": "--text-secondary",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#3f4246",
+          "#5e6166",
+          "#808287",
+          "#a3a5a9",
+          "#c7c9cd",
+          "#edeef1"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Mount Hairline",
+        "canonical": "#d2d0ca",
+        "oklch": "oklch(85.7% 0.008 91)",
+        "dark": "#34373c",
+        "cssVar": "--border",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252523",
+          "#434240",
+          "#62615e",
+          "#84827e",
+          "#a7a5a0",
+          "#cbc9c3",
+          "#f0eee9"
+        ]
+      },
+      "border-soft": {
+        "role": "neutral",
+        "displayName": "Row Hairline",
+        "canonical": "#e8e6e1",
+        "oklch": "oklch(92.5% 0.007 89)",
+        "dark": "#2a2d31",
+        "cssVar": "--border-soft",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#62615f",
+          "#83827f",
+          "#a6a5a1",
+          "#cbc9c5",
+          "#f0eee9"
+        ]
+      },
+      "border-field": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#8e8c86",
+        "oklch": "oklch(64.0% 0.009 92)",
+        "dark": "#6f7278",
+        "cssVar": "--border-field",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423e",
+          "#63615c",
+          "#84827c",
+          "#a7a59f",
+          "#cbc9c4",
+          "#f0eeea"
+        ]
+      },
+      "marker": {
+        "role": "primary",
+        "displayName": "Evidence Marker Yellow",
+        "canonical": "#f6c500",
+        "oklch": "oklch(84.3% 0.172 91)",
+        "dark": "#f6c500",
+        "cssVar": "--marker",
+        "tonalRamp": [
+          "#120a00",
+          "#302300",
+          "#533f00",
+          "#785e00",
+          "#9f7e00",
+          "#c9a000",
+          "#f3c300",
+          "#ffea6a"
+        ]
+      },
+      "on-marker": {
+        "role": "primary",
+        "displayName": "Ink on Marker",
+        "canonical": "#17181a",
+        "oklch": "oklch(20.9% 0.004 264)",
+        "dark": "#17181a",
+        "cssVar": "--on-marker",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#414244",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "marker-quiet": {
+        "role": "primary",
+        "displayName": "Quiet Marker",
+        "canonical": "#d9d6cd",
+        "oklch": "oklch(87.6% 0.013 92)",
+        "dark": "#3a3c40",
+        "cssVar": "--marker-quiet",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423f",
+          "#63615d",
+          "#84827c",
+          "#a7a59e",
+          "#ccc9c0",
+          "#f1eee6"
+        ]
+      },
+      "on-marker-quiet": {
+        "role": "primary",
+        "displayName": "Ink on Quiet Marker",
+        "canonical": "#55585d",
+        "oklch": "oklch(45.9% 0.009 261)",
+        "dark": "#c4c5c1",
+        "cssVar": "--on-marker-quiet",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#3f4246",
+          "#5e6166",
+          "#808287",
+          "#a3a5a9",
+          "#c7c9cd",
+          "#edeef1"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "canonical": "#1f5fa8",
+        "oklch": "oklch(48.5% 0.133 255)",
+        "dark": "#7cb4f5",
+        "cssVar": "--focus",
+        "tonalRamp": [
+          "#00072d",
+          "#002354",
+          "#06417e",
+          "#2261aa",
+          "#4f84c6",
+          "#7aa8e2",
+          "#a5ccfe",
+          "#d2f2ff"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Filled Hue",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 90)",
+        "dark": "#121315",
+        "cssVar": "--on-accent",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "red": {
+        "role": "status",
+        "displayName": "Opened Red",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 29)",
+        "dark": "#ff8a80",
+        "cssVar": "--red",
+        "tonalRamp": [
+          "#2b0000",
+          "#540000",
+          "#800103",
+          "#af241c",
+          "#d05649",
+          "#ed8274",
+          "#ffad9f",
+          "#ffd8cd"
+        ]
+      },
+      "red-soft": {
+        "role": "status",
+        "displayName": "Opened Wash",
+        "canonical": "#f6dcd9",
+        "oklch": "oklch(91.5% 0.029 26)",
+        "dark": "#ff8a8024",
+        "cssVar": "--red-soft",
+        "tonalRamp": [
+          "#0e0a0a",
+          "#292423",
+          "#48403f",
+          "#6a5e5d",
+          "#8e7e7c",
+          "#b3a09e",
+          "#dac3c0",
+          "#ffe8e5"
+        ]
+      },
+      "amber": {
+        "role": "status",
+        "displayName": "Inconclusive Amber-Brown",
+        "canonical": "#8f5300",
+        "oklch": "oklch(50.1% 0.113 64)",
+        "dark": "#e8a33d",
+        "cssVar": "--amber",
+        "tonalRamp": [
+          "#1d0200",
+          "#3f1900",
+          "#653400",
+          "#8c5100",
+          "#ac753d",
+          "#cb9a6b",
+          "#eac099",
+          "#ffe7c8"
+        ]
+      },
+      "amber-soft": {
+        "role": "status",
+        "displayName": "Inconclusive Wash",
+        "canonical": "#f7e4c6",
+        "oklch": "oklch(92.6% 0.045 79)",
+        "dark": "#e8a33d24",
+        "cssVar": "--amber-soft",
+        "tonalRamp": [
+          "#0e0b06",
+          "#28241f",
+          "#474138",
+          "#686053",
+          "#8c816f",
+          "#b1a38d",
+          "#d7c7ac",
+          "#feecce"
+        ]
+      },
+      "purple": {
+        "role": "status",
+        "displayName": "Failed-Call Purple",
+        "canonical": "#6b3fa0",
+        "oklch": "oklch(46.9% 0.152 302)",
+        "dark": "#c4a7f5",
+        "cssVar": "--purple",
+        "tonalRamp": [
+          "#14002c",
+          "#310d53",
+          "#50297d",
+          "#7147a6",
+          "#916ec2",
+          "#b194de",
+          "#d3bcfb",
+          "#f7e4ff"
+        ]
+      },
+      "purple-soft": {
+        "role": "status",
+        "displayName": "Failed-Call Wash",
+        "canonical": "#e9dff4",
+        "oklch": "oklch(91.8% 0.030 307)",
+        "dark": "#c4a7f524",
+        "cssVar": "--purple-soft",
+        "tonalRamp": [
+          "#0c0a0e",
+          "#262428",
+          "#444047",
+          "#635f68",
+          "#857f8c",
+          "#a9a1b1",
+          "#cec5d7",
+          "#f4eafe"
+        ]
+      },
+      "green": {
+        "role": "status",
+        "displayName": "Intact Green",
+        "canonical": "#2b6a2e",
+        "oklch": "oklch(46.8% 0.113 144)",
+        "dark": "#7cc47f",
+        "cssVar": "--green",
+        "tonalRamp": [
+          "#001200",
+          "#002f03",
+          "#174f1b",
+          "#347137",
+          "#5d915d",
+          "#86b385",
+          "#afd5ae",
+          "#daf8d9"
+        ]
+      },
+      "green-soft": {
+        "role": "status",
+        "displayName": "Intact Wash",
+        "canonical": "#dcebd9",
+        "oklch": "oklch(92.4% 0.029 140)",
+        "dark": "#7cc47f24",
+        "cssVar": "--green-soft",
+        "tonalRamp": [
+          "#0a0c09",
+          "#232622",
+          "#3f443e",
+          "#5d635b",
+          "#7d857b",
+          "#9ea99c",
+          "#c0cebe",
+          "#e5f4e2"
+        ]
+      },
+      "blue": {
+        "role": "status",
+        "displayName": "Running Blue",
+        "canonical": "#1f5fa8",
+        "oklch": "oklch(48.5% 0.133 255)",
+        "dark": "#7cb4f5",
+        "cssVar": "--blue",
+        "tonalRamp": [
+          "#00072d",
+          "#002354",
+          "#06417e",
+          "#2261aa",
+          "#4f84c6",
+          "#7aa8e2",
+          "#a5ccfe",
+          "#d2f2ff"
+        ]
+      },
+      "blue-soft": {
+        "role": "status",
+        "displayName": "Running Wash",
+        "canonical": "#dbe7f5",
+        "oklch": "oklch(92.3% 0.023 252)",
+        "dark": "#7cb4f524",
+        "cssVar": "--blue-soft",
+        "tonalRamp": [
+          "#090b0e",
+          "#232528",
+          "#3f4247",
+          "#5c6268",
+          "#7c838b",
+          "#9da6b0",
+          "#c0cad7",
+          "#e4f0fe"
+        ]
+      },
+      "gray": {
+        "role": "status",
+        "displayName": "Waiting Grey",
+        "canonical": "#5c5e61",
+        "oklch": "oklch(48.1% 0.005 258)",
+        "dark": "#a5a7ab",
+        "cssVar": "--gray",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#404245",
+          "#5f6164",
+          "#818285",
+          "#a3a5a7",
+          "#c8c9cb",
+          "#edeef0"
+        ]
+      },
+      "gray-soft": {
+        "role": "status",
+        "displayName": "Waiting Wash",
+        "canonical": "#e7e6e2",
+        "oklch": "oklch(92.5% 0.005 95)",
+        "dark": "#a5a7ab1f",
+        "cssVar": "--gray-soft",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424241",
+          "#62615f",
+          "#838280",
+          "#a6a5a2",
+          "#cac9c6",
+          "#efeeea"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "One h1 per screen; 1.6rem at 760px and below."
+      },
+      "stat-number": {
+        "displayName": "Stat Number",
+        "purpose": "The dashboard counts."
+      },
+      "dialog-title": {
+        "displayName": "Dialog Title",
+        "purpose": "ConfirmDialog heading."
+      },
+      "mount-title": {
+        "displayName": "Mount Title",
+        "purpose": "A mount's heading, and the toast title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; root is 15px (15.5px on phone)."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Table cells; .cell-strong takes 800 for the identifying column."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every .btn; 0.8667rem for .btn-sm."
+      },
+      "field-label": {
+        "displayName": "Field Label",
+        "purpose": "Labels above fields."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Hint, reference-status and error lines."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badges, chips, table headers, rail sub-lines, board meta."
+      },
+      "sequence-tag": {
+        "displayName": "Sequence Tag",
+        "purpose": "A photo's number on its mat."
+      }
+    },
+    "tints": {
+      "light": {
+        "tint-hover": "#17181a08",
+        "tint": "#17181a0f",
+        "tint-strong": "#17181a1a",
+        "tint-pulse": "#17181a2e",
+        "icon-muted": "#17181a66",
+        "rail-line": "#ffffff1f",
+        "rail-mark": "#ffffff33"
+      },
+      "dark": {
+        "tint-hover": "#ffffff08",
+        "tint": "#ffffff10",
+        "tint-strong": "#ffffff1c",
+        "tint-pulse": "#ffffff30",
+        "icon-muted": "#ecebe766",
+        "rail-line": "#ffffff1a",
+        "rail-mark": "#ffffff2e"
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "0 1px 0 rgba(23, 24, 26, 0.06)",
+        "dark": "0 1px 0 rgba(0, 0, 0, 0.4)",
+        "purpose": "A mount's bottom edge: .mount, .stat."
+      },
+      {
+        "name": "shadow-pressed",
+        "value": "0 1px 2px rgba(23, 24, 26, 0.18)",
+        "dark": "0 1px 2px rgba(0, 0, 0, 0.5)",
+        "purpose": "The selected half of a segmented control (Export / Import), lifted off its track."
+      },
+      {
+        "name": "shadow-raised",
+        "value": "0 10px 30px rgba(23, 24, 26, 0.18), 0 2px 6px rgba(23, 24, 26, 0.1)",
+        "dark": "0 10px 30px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4)",
+        "purpose": "Dialog and toast only."
+      },
+      {
+        "name": "scrim",
+        "value": "rgba(23, 24, 26, 0.55)",
+        "dark": "rgba(0, 0, 0, 0.7)",
+        "purpose": "Behind the dialog; the photo remove button."
+      },
+      {
+        "name": "pressed-ring",
+        "value": "inset 0 0 0 1px var(--text)",
+        "purpose": "Pressed stat and the draft being edited, with an ink border."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--focus); outline-offset: 2px",
+        "purpose": "Every :focus-visible; fields use offset 0 plus a focus-coloured border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Chevron turn, dialog and toast rise, the develop."
+      },
+      {
+        "name": "transition-ui",
+        "value": "0.15s",
+        "purpose": "Colour, background and border changes on controls (rows 0.12s, chevron 0.18s)."
+      },
+      {
+        "name": "fade-in",
+        "value": "0.14s ease-out",
+        "purpose": "Dialog scrim."
+      },
+      {
+        "name": "rise-in",
+        "value": "opacity 0, translateY(8px) to rest; 0.18s dialog, 0.2s toast",
+        "purpose": "Overlays entering."
+      },
+      {
+        "name": "develop",
+        "value": "grayscale(1) contrast(0.7) brightness(1.25) to none, 1.1s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Signature: on-arrival photos develop once, after load, when a check resolves on an open page."
+      },
+      {
+        "name": "row-flash",
+        "value": "--green-soft to transparent, 6s ease-out",
+        "purpose": "A just-created delivery's row."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "1.3s ease-in-out infinite, --tint-strong to --tint-pulse",
+        "purpose": "Placeholder rows."
+      },
+      {
+        "name": "spin",
+        "value": "0.7s linear infinite (2.4s under reduced motion)",
+        "purpose": "CheckingBadge spinner."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "All animations off except the slowed spinner; the develop's grey rest removed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "900px",
+        "purpose": "Stats to 3 columns; create grid and photo boards to one column."
+      },
+      {
+        "name": "phone",
+        "value": "760px",
+        "purpose": "Rail to top bar, tables restack, root 15.5px."
+      }
+    ],
+    "layout": {
+      "shell": "224px rail + minmax(0, 1fr)",
+      "pageMaxWidth": "1240px",
+      "tableRowHeight": "40px",
+      "photoColumnsMax": 4,
+      "phoneCellRoles": [
+        "c-lead",
+        "c-title",
+        "c-meta",
+        "c-status",
+        "c-action",
+        "c-hide"
+      ]
+    },
+    "fonts": [
+      {
+        "family": "Assistant",
+        "files": [
+          "frontend/src/assets/fonts/assistant-hebrew.woff2",
+          "frontend/src/assets/fonts/assistant-latin.woff2"
+        ],
+        "weights": "400 800",
+        "display": "swap",
+        "license": "OFL (frontend/src/assets/fonts/OFL.txt)",
+        "selfHosted": true
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The screen's primary action, in marker yellow. Disabled goes to the quiet marker, not faded yellow.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">משלוח חדש</button> <button class=\"ds-btn ds-btn-primary\" disabled>יצירת משלוח</button>",
+      "css": ".ds-btn { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 18px; border-radius: 6px; border: 1px solid transparent; font-weight: 800; font-size: 14.5px; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s, filter 0.15s; } .ds-btn:focus-visible { outline: 2px solid var(--focus, #1f5fa8); outline-offset: 2px; } .ds-btn-primary { background: var(--marker, #f6c500); color: var(--on-marker, #17181a); border-color: var(--marker, #f6c500); } .ds-btn-primary:hover:not(:disabled) { filter: brightness(0.94); } .ds-btn-primary:active:not(:disabled) { filter: brightness(0.88); } .ds-btn-primary:disabled { cursor: not-allowed; background: var(--marker-quiet, #d9d6cd); border-color: var(--marker-quiet, #d9d6cd); color: var(--on-marker-quiet, #55585d); opacity: 0.7; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Pager, upload and cancel actions.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">הבא</button>",
+      "css": ".ds-btn { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 18px; border-radius: 6px; border: 1px solid transparent; font-weight: 800; font-size: 14.5px; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s, filter 0.15s; } .ds-btn:focus-visible { outline: 2px solid var(--focus, #1f5fa8); outline-offset: 2px; } .ds-btn-secondary { background: var(--surface, #ffffff); color: var(--text, #17181a); border-color: var(--border-field, #8e8c86); } .ds-btn-secondary:hover { background: var(--tint, #17181a0f); } .ds-btn-secondary:active { background: var(--tint-strong, #17181a1a); }"
+    },
+    {
+      "name": "Tone Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined in a status hue: a decision that sets that status (confirmed intact, confirmed opened, retry).",
+      "html": "<button class=\"ds-btn ds-btn-tone ds-tone-green\">אישור כתקינה</button> <button class=\"ds-btn ds-btn-tone ds-tone-red\">אישור כנפתחה</button>",
+      "css": ".ds-btn { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 18px; border-radius: 6px; border: 1px solid transparent; font-weight: 800; font-size: 14.5px; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s, filter 0.15s; } .ds-btn:focus-visible { outline: 2px solid var(--focus, #1f5fa8); outline-offset: 2px; } .ds-tone-green { --ds-tone: var(--green, #2b6a2e); --ds-tone-soft: var(--green-soft, #dcebd9); } .ds-tone-red { --ds-tone: var(--red, #b3261e); --ds-tone-soft: var(--red-soft, #f6dcd9); } .ds-btn-tone { background: var(--surface, #ffffff); color: var(--ds-tone); border-color: var(--ds-tone); } .ds-btn-tone:hover, .ds-btn-tone:active { background: var(--ds-tone-soft); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "A status: a dot and a tinted label. Six tones; blue only for a check running now.",
+      "html": "<span class=\"ds-badge ds-t-red\">נפתחה</span> <span class=\"ds-badge ds-t-amber\">דורש בדיקה</span> <span class=\"ds-badge ds-t-purple\">שגיאה בבדיקה</span> <span class=\"ds-badge ds-t-green\">תקינה</span> <span class=\"ds-badge ds-t-gray\">ממתין</span> <span class=\"ds-badge ds-t-blue\">מבצע בדיקה…</span>",
+      "css": ".ds-badge { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 9px; border-radius: 5px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--ds-tone); background: var(--ds-tone-soft); } .ds-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; } .ds-t-red { --ds-tone: var(--red, #b3261e); --ds-tone-soft: var(--red-soft, #f6dcd9); } .ds-t-amber { --ds-tone: var(--amber, #8f5300); --ds-tone-soft: var(--amber-soft, #f7e4c6); } .ds-t-purple { --ds-tone: var(--purple, #6b3fa0); --ds-tone-soft: var(--purple-soft, #e9dff4); } .ds-t-green { --ds-tone: var(--green, #2b6a2e); --ds-tone-soft: var(--green-soft, #dcebd9); } .ds-t-gray { --ds-tone: var(--gray, #5c5e61); --ds-tone-soft: var(--gray-soft, #e7e6e2); } .ds-t-blue { --ds-tone: var(--blue, #1f5fa8); --ds-tone-soft: var(--blue-soft, #dbe7f5); }"
+    },
+    {
+      "name": "Box Marker",
+      "kind": "custom",
+      "refersTo": "box-marker",
+      "description": "The evidence tent: a box number. Quiet once nothing is left to decide; large for the next box to mark.",
+      "html": "<span class=\"ds-marker\">3</span> <span class=\"ds-marker ds-marker-quiet\">4</span> <span class=\"ds-marker ds-marker-lg\">5</span>",
+      "css": ".ds-marker { font-family: Assistant, 'Segoe UI', Arial, sans-serif; display: inline-grid; place-items: center; min-width: 32px; height: 25px; padding: 0 9px; background: var(--marker, #f6c500); color: var(--on-marker, #17181a); font-weight: 800; font-size: 13.5px; font-variant-numeric: tabular-nums; line-height: 1; clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); } .ds-marker-quiet { background: var(--marker-quiet, #d9d6cd); color: var(--on-marker-quiet, #55585d); } .ds-marker-lg { min-width: 64px; height: 50px; padding: 0 16px; font-size: 24px; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Status filters, worst first; selected inverts to ink, read off aria-pressed.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">הכל</button><button class=\"ds-chip\" aria-pressed=\"false\">נפתחה</button><button class=\"ds-chip\" aria-pressed=\"false\">דורש בדיקה</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; } .ds-chip { font-family: Assistant, 'Segoe UI', Arial, sans-serif; min-height: 30px; padding: 0 12px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; background: var(--tint-strong, #17181a1a); color: var(--text, #17181a); cursor: pointer; transition: background 0.15s, color 0.15s; } .ds-chip:hover, .ds-chip:active { background: var(--tint-pulse, #17181a2e); } .ds-chip:focus-visible { outline: 2px solid var(--focus, #1f5fa8); outline-offset: 2px; } .ds-chip[aria-pressed='true'] { background: var(--text, #17181a); color: var(--surface, #ffffff); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A 300px field with a click-through magnifier at the inline start.",
+      "html": "<label class=\"ds-search\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input class=\"ds-field\" placeholder=\"חיפוש משלוחים\"></label>",
+      "css": ".ds-search { position: relative; display: block; width: 300px; max-width: 100%; direction: rtl; } .ds-search-icon { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--icon-muted, #17181a66); pointer-events: none; } .ds-field { font-family: Assistant, 'Segoe UI', Arial, sans-serif; box-sizing: border-box; width: 100%; min-height: 38px; padding: 8px 12px; padding-inline-start: 36px; border: 1px solid var(--border-field, #8e8c86); border-radius: 6px; background: var(--surface, #ffffff); color: var(--text, #17181a); font-size: 15px; } .ds-field::placeholder { color: var(--text-secondary, #55585d); opacity: 0.8; } .ds-field:hover { border-color: var(--text, #17181a); } .ds-field:focus-visible, .ds-field:focus { outline: 2px solid var(--focus, #1f5fa8); outline-offset: 0; border-color: var(--focus, #1f5fa8); } .ds-field:active { border-color: var(--focus, #1f5fa8); }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Graphite rail on the right; the current page raised with its mark lit yellow.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-nav-link\" href=\"#\"><span class=\"ds-nav-mark\"></span>המשלוחים שלי</a><a class=\"ds-nav-link is-active\" href=\"#\" aria-current=\"page\"><span class=\"ds-nav-mark\"></span>לוח בקרה</a></nav>",
+      "css": ".ds-rail { font-family: Assistant, 'Segoe UI', Arial, sans-serif; direction: rtl; width: 224px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 20px 14px 16px; background: var(--rail, #232528); color: var(--on-rail, #f1f1ee); } .ds-nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; color: var(--on-rail-muted, #b4b5b1); font-weight: 700; font-size: 15px; text-decoration: none; transition: background 0.15s, color 0.15s; } .ds-nav-link:hover, .ds-nav-link:active, .ds-nav-link.is-active { background: var(--rail-raised, #33363b); color: var(--on-rail, #f1f1ee); } .ds-nav-link:focus-visible { outline: 2px solid var(--focus, #7cb4f5); outline-offset: 2px; } .ds-nav-mark { width: 8px; height: 8px; border-radius: 2px; background: var(--rail-mark, #ffffff33); flex: none; } .ds-nav-link.is-active .ds-nav-mark { background: var(--marker, #f6c500); }"
+    },
+    {
+      "name": "Photo Board",
+      "kind": "card",
+      "refersTo": "mount",
+      "description": "A board of mounted photos on the grey card: white mat, hairline, sequence tag, scale bar.",
+      "html": "<div class=\"ds-evidence\"><section class=\"ds-board\"><div class=\"ds-board-head\"><span class=\"ds-board-title\">תמונות קבלה</span><span class=\"ds-board-meta\">4 תמונות</span></div><div class=\"ds-photo-grid\"><a class=\"ds-thumb\" href=\"#\"><span class=\"ds-thumb-seq\">1</span></a><a class=\"ds-thumb\" href=\"#\"><span class=\"ds-thumb-seq\">2</span></a><a class=\"ds-thumb\" href=\"#\"><span class=\"ds-thumb-seq\">3</span></a><a class=\"ds-thumb\" href=\"#\"><span class=\"ds-thumb-seq\">4</span></a></div><div class=\"ds-scale-bar\"></div></section></div>",
+      "css": ".ds-evidence { font-family: Assistant, 'Segoe UI', Arial, sans-serif; direction: rtl; padding: 16px 18px 18px; background: var(--bg, #e5e4e0); } .ds-board { padding: 12px 14px 14px; background: var(--surface, #ffffff); border: 1px solid var(--border, #d2d0ca); border-radius: 6px; } .ds-board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; } .ds-board-title { font-size: 14.5px; font-weight: 800; color: var(--text, #17181a); } .ds-board-meta { font-size: 13px; font-weight: 600; color: var(--text-secondary, #55585d); } .ds-photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .ds-thumb { position: relative; display: block; aspect-ratio: 1; background: var(--thumb-bg, #d9d7d1); border: 4px solid var(--surface, #ffffff); outline: 1px solid var(--border, #d2d0ca); } .ds-thumb:hover, .ds-thumb:active { outline-color: var(--text, #17181a); } .ds-thumb:focus-visible { outline: 2px solid var(--focus, #1f5fa8); outline-offset: 2px; } .ds-thumb-seq { position: absolute; top: 0; right: 0; min-width: 19px; height: 19px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; background: var(--text, #17181a); color: var(--surface, #ffffff); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; } .ds-scale-bar { width: 120px; height: 6px; margin-top: 12px; background: repeating-linear-gradient(90deg, var(--text, #17181a) 0 10px, var(--surface, #ffffff) 10px 20px); outline: 1px solid var(--text, #17181a); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Evidence File",
+    "overview": "Every package is an evidence file. Its pre-ship and on-arrival photos are\nmounted as two white boards on grey card. Its box number is a yellow evidence\ntent wherever it appears: in a table row, on a draft list, and large beside the\nbox being photographed now so the employee can copy it onto the carton. The\napp's one dark field is the graphite rail on the right, where the page starts\nreading in RTL. Everything else is ink on card and mount.\n\nThe system refuses the category default for internal tools: white SaaS cards\non white, a navy pill button, a hero logo over a table. The yellow is a marker\nthat sets one thing apart, not a brand wash. Status is carried by hue, never by\nthe marker. Density comes from the work, which is triage: a 20-row page fits on\na laptop screen.\n\nDark mode is the darkroom: near-black ground, graphite mounts, the hues raised\nuntil they clear AA, and the same marker yellow. The marker is the one thing\nthat should look the same under any light.",
+    "keyCharacteristics": [
+      "Grey card ground, white mounts with hairline borders and 6px corners.",
+      "One yellow, reserved for box numbers, the rail's current page and the primary action.",
+      "Status as a dot plus a tinted label in six hues, AA in both themes.",
+      "One self-hosted family (Assistant) in weights 400 to 800, tabular figures for every number.",
+      "Fixed 40px table rows on desktop; two-line restacked items on phone.",
+      "One signature motion: on-arrival photos develop from grey to colour when a verdict lands."
+    ],
+    "rules": [
+      {
+        "name": "The Marker Is Not a Status Rule",
+        "body": "Yellow marks box numbers, the rail's current page and each screen's one primary action. It never marks a status, so nobody can read it as one. A disabled primary goes to `--marker-quiet`, never to a faded yellow, which over the dark ground mixes to olive-brown, the inconclusive family.",
+        "section": "colors"
+      },
+      {
+        "name": "The Failed Call Is Not Tampering Rule",
+        "body": "A failed check is purple, not red. Awaiting receipt is grey, because waiting is the normal state of a delivery in transit. Blue is only for a check running now.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "Every color comes from the token blocks in `index.css`. The two dark blocks (system preference and `[data-theme=\"dark\"]`) stay identical, and every light token has a dark counterpart. `index.css.test.ts` enforces both, plus AA (4.5:1) for each hue on its soft wash, on a mount, on the grey card and under `--on-accent`; text and rail text on every ground; both marker pairings; and 3:1 for the focus ring and a field's edge. The logo's own colors are the one deliberate exception (`Logo.tsx`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy Ink Rule",
+        "body": "Hierarchy comes from weight within one family: 800 for anything that names or acts, 700 for labels, 600 for hints, 400 for body. There is no second display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Title Row Belongs to the Page's Action Rule",
+        "body": "On the employee list the title row holds the primary action (משלוח חדש) and search sits in the toolbar with the filter chips. On the dashboard, which has no page-level action, search takes the title row opposite the h1. The placement differs on purpose.",
+        "section": "layout"
+      },
+      {
+        "name": "The Toast Stays Clear Rule",
+        "body": "The toast is pinned to the physical bottom-left (24px; 16px 12px on phone), opposite where RTL content starts and clear of the list's משלוח חדש.",
+        "section": "layout"
+      },
+      {
+        "name": "The Two Heights Rule",
+        "body": "A surface is either mounted (hairline plus 1px card shadow) or floating (raised shadow over a scrim, or pinned like the toast). Do not add a third height.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use `--marker` (#f6c500) only for box-number tents, the rail's current page and the screen's primary action (`.btn-primary`).",
+      "**Do** show every status as a `.badge` with a `.tone-*` class, its colors taken from `lib/display.ts`, never a literal.",
+      "**Do** make a failed check purple, awaiting receipt grey, and keep blue for a check running now.",
+      "**Do** quiet a resolved package's marker (`.is-quiet`) and step its dashboard row back to `--text-secondary`, leaving the badge at full strength.",
+      "**Do** keep table rows at 40px on desktop and give every cell a role class (`c-lead`, `c-title`, `c-meta`, `c-status`, `c-action`, `c-hide`) so it restacks on phone.",
+      "**Do** lay photo grids out with `photoColumns()`: at most four per row, no lone last photo.",
+      "**Do** add any new color to all three token blocks and keep `index.css.test.ts` green: 4.5:1 for text, 3:1 for focus and field edges.",
+      "**Do** write styles in `index.css` with plain CSS and self-hosted assets. The app runs on a company network that may not reach a CDN.",
+      "**Do** read selected and expanded states off `aria-pressed`, `aria-expanded` and `aria-current`, so the look cannot disagree with what a screen reader is told."
+    ],
+    "donts": [
+      "**Don't** use the marker yellow, or a faded yellow, for a status or a disabled primary. A disabled primary is `--marker-quiet`.",
+      "**Don't** colour a failed check red: a failed call is not evidence of tampering.",
+      "**Don't** imply that photo N on the pre-ship board matches photo N on the on-arrival board (DESIGN.md §9).",
+      "**Don't** fade a badge to show a resolved row; it would fall under AA.",
+      "**Don't** add a CSS framework, utility layer or webfont CDN, or a second type family.",
+      "**Don't** add a third elevation; a surface is mounted or floating.",
+      "**Don't** replay the develop, run it on the pre-ship board, or start it before an image has loaded, and never show it under reduced motion.",
+      "**Don't** put the toast at the top or at the inline start, where it covers the list's משלוח חדש."
+    ]
+  }
+}
