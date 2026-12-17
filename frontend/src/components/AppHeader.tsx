@@ -43,8 +43,8 @@ export function AppHeader() {
               aria-current={active ? "page" : undefined}
               className={active ? "nav-link is-active" : "nav-link"}
             >
-              {/* Lit on the current page — the marker's yellow, the one place
-                  the rail uses it. */}
+              {/* Lit in --on-rail on the current page; the rail never uses the
+                  marker yellow. */}
               <span className="nav-link-mark" aria-hidden="true" />
               {item.label}
             </Link>
